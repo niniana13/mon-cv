@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f5f4f0" />
+    <title>Mentions légales</title>
+    <style>
+      :root {
+        font-family: Inter, "Avenir Next", Avenir, "Segoe UI", sans-serif;
+        color: #252b2b;
+        background: #f5f4f0;
+        --ink: #252b2b;
+        --muted: #65706e;
+        --line: #d9ddd7;
+        --accent: #9c6846;
+        --paper: #fffefa;
+      }
+      * { box-sizing: border-box; }
+      body { min-width: 320px; margin: 0; }
+      a { color: inherit; }
+      a:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+      .topbar { position: sticky; top: 0; border-bottom: 1px solid rgb(37 43 43 / 9%); background: rgb(245 244 240 / 94%); backdrop-filter: blur(14px); }
+      .topbar-inner { display: flex; width: min(100% - 3rem, 1000px); min-height: 74px; align-items: center; justify-content: space-between; gap: 1rem; margin-inline: auto; }
+      .brand { display: flex; align-items: center; gap: 0.75rem; text-decoration: none; }
+      .mark { display: grid; width: 38px; height: 38px; place-items: center; border: 1px solid var(--line); border-radius: 50%; color: var(--accent); font-family: Georgia, serif; font-weight: 700; }
+      .brand-name { font-family: Georgia, serif; font-size: 0.95rem; }
+      .top-link { color: #525d58; font-size: 0.8rem; text-underline-offset: 4px; }
+      main { width: min(100% - 3rem, 760px); margin: 5rem auto; }
+      .eyebrow { margin: 0 0 0.65rem; color: var(--accent); font-size: 0.7rem; font-weight: 750; letter-spacing: 0.15em; text-transform: uppercase; }
+      h1 { margin: 0 0 2rem; font-family: Georgia, "Times New Roman", serif; font-size: clamp(2.5rem, 8vw, 4.5rem); font-weight: 400; letter-spacing: -0.05em; }
+      .legal-card { display: grid; gap: 1.65rem; padding: clamp(1.3rem, 4vw, 2.2rem); border: 1px solid #e0e1da; border-radius: 0.7rem; background: var(--paper); }
+      h2 { margin: 0 0 0.55rem; font-size: 1rem; font-weight: 700; }
+      p { margin: 0; color: #58615e; font-size: 0.9rem; line-height: 1.75; }
+      .missing { color: #725936; }
+      footer { width: min(100% - 3rem, 1000px); margin: 0 auto; padding: 1.5rem 0 2rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.75rem; }
+      @media (max-width: 600px) {
+        .topbar-inner, footer { width: calc(100% - 2rem); }
+        main { width: calc(100% - 2rem); margin-block: 3rem; }
+        .top-link { font-size: 0.72rem; }
+      }
+      @media print {
+        .topbar { display: none; }
+        main { width: 100%; margin: 0; }
+        .legal-card { break-inside: avoid; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="/" aria-label="Retour au CV">
+          <span class="mark" aria-hidden="true">EA</span>
+          <span class="brand-name">Estefania Aristizabal Rojas</span>
+        </a>
+        <a class="top-link" href="/">Retour au CV</a>
+      </div>
+    </header>
+    <main>
+      <p class="eyebrow">Informations du site</p>
+      <h1>Mentions légales</h1>
+      <article class="legal-card">
+        <section>
+          <h2>Édition et publication</h2>
+          <p>Éditrice : Estefania Aristizabal Rojas.</p>
+          <p class="missing">Adresse de publication et coordonnées professionnelles : à compléter par l’éditrice avant mise en ligne publique.</p>
+        </section>
+        <section>
+          <h2>Hébergement</h2>
+          <p class="missing">Nom et coordonnées de l’hébergeur : à compléter selon le prestataire choisi pour publier le site.</p>
+        </section>
+        <section>
+          <h2>Données et confidentialité</h2>
+          <p>Le site présente un CV et n’utilise pas de compte utilisateur ni de base de données. L’éditeur de CV enregistre les brouillons dans le stockage local du navigateur utilisé. Ces brouillons ne sont pas transmis à un serveur par l’outil.</p>
+        </section>
+        <section>
+          <h2>Propriété intellectuelle</h2>
+          <p>Les textes et éléments personnels de ce CV sont destinés à présenter le parcours de l’éditrice. Toute réutilisation doit respecter les droits applicables.</p>
+        </section>
+      </article>
+    </main>
+    <footer>Cette page devra être complétée avec les coordonnées exactes de l’hébergeur avant publication.</footer>
+  </body>
+</html>

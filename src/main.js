@@ -144,13 +144,24 @@ function renderVolunteering(item) {
   `
 }
 
+function safeExternalUrl(value) {
+  try {
+    const url = new URL(value)
+    return url.protocol === 'https:' ? url.href : ''
+  } catch {
+    return ''
+  }
+}
+
 function optionalProfileLinks() {
   return [
     profile.linkedin && { label: ui.linkedinLabel, href: profile.linkedin },
     profile.github && { label: ui.githubLabel, href: profile.github },
-  ].filter(Boolean).map((link) => `
-    <a class="text-link" href="${escapeHtml(link.href)}" target="_blank" rel="noreferrer">${escapeHtml(link.label)}</a>
-  `).join('')
+  ].filter(Boolean).map((link) => {
+    const href = safeExternalUrl(link.href)
+    if (!href) return ''
+    return `<a class="text-link" href="${escapeHtml(href)}" target="_blank" rel="noreferrer">${escapeHtml(link.label)}</a>`
+  }).join('')
 }
 
 const sections = Object.fromEntries(ui.sections.map((section) => [section.id, section]))
@@ -239,7 +250,11 @@ app.innerHTML = `
       </div>
     `)}
   </main>
-  <footer class="site-footer"><span>${escapeHtml(profile.name)}</span><span>${escapeHtml(profile.title)}</span></footer>
+  <footer class="site-footer">
+    <span>${escapeHtml(profile.name)}</span>
+    <span>${escapeHtml(profile.title)}</span>
+    <a href="/mentions-legales.html">${escapeHtml(ui.legalLabel)}</a>
+  </footer>
 `
 
 document.title = `${profile.name} — ${profile.title}`
