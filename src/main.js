@@ -1,0 +1,273 @@
+import './style.css'
+import AOS from 'aos'
+
+const dataElement = document.querySelector('#cv-data')
+const app = document.querySelector('#app')
+
+if (!(dataElement instanceof HTMLScriptElement) || !app) {
+  throw new Error('Les données du CV ou le conteneur de page sont introuvables.')
+}
+
+const cv = JSON.parse(dataElement.textContent)
+const { profile, ui } = cv
+const professionalEmail = profile.professionalEmail?.trim() ?? ''
+
+function escapeHtml(value = '') {
+  return String(value).replace(/[&<>"']/g, (character) => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;',
+  })[character])
+}
+
+function renderList(items = []) {
+  if (!items.length) return ''
+
+  return `  <ul class="detail-list grid gap-2">${items.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}</ul>`
+}
+
+function renderPeriod(period) {
+  return period ? `<p class="card-period">${escapeHtml(period)}</p>` : ''
+}
+
+function renderExperience(item) {
+  const heading = [item.role, item.organization].filter(Boolean).map(escapeHtml).join(' · ')
+  const context = item.context ? `<span class="context-label">${escapeHtml(item.context)}</span>` : ''
+  const location = item.location ? `<p class="card-location">${escapeHtml(item.location)}</p>` : ''
+
+  return `
+    <article class="timeline-card ${item.featured ? 'timeline-card-featured' : 'timeline-card-compact'}" data-aos="fade-up">
+      <div class="card-heading">
+        <div><h3>${heading}</h3>${context}</div>
+        ${renderPeriod(item.period)}
+      </div>
+      ${location}
+      ${renderList(item.details)}
+    </article>
+  `
+}
+
+function renderEducation(item) {
+  return `
+    <article class="education-card" data-aos="fade-up">
+      <div class="card-heading">
+        <div>
+          <h3>${escapeHtml(item.institution)}</h3>
+          <p class="card-subtitle">${escapeHtml(item.degree)}</p>
+        </div>
+        ${renderPeriod(item.period)}
+      </div>
+      ${renderList(item.details)}
+    </article>
+  `
+}
+
+function renderSectionHeading(section) {
+  return `
+    <div class="section-heading">
+      <p class="eyebrow">${escapeHtml(section.eyebrow)}</p>
+      <h2 id="${escapeHtml(section.id)}-title">${escapeHtml(section.title)}</h2>
+    </div>
+  `
+}
+
+function renderSection(section, content, extraClass = '') {
+  return `
+    <section id="${escapeHtml(section.id)}" class="cv-section relative ${extraClass}" aria-labelledby="${escapeHtml(section.id)}-title">
+      ${renderSectionHeading(section)}
+      ${content}
+    </section>
+  `
+}
+
+function renderSkills(groups) {
+  return `
+    <div class="skills-grid">
+      ${groups.map((group) => `
+        <article class="skill-group" data-aos="fade-up">
+          <h3>${escapeHtml(group.category)}</h3>
+          <ul class="skill-list">
+            ${group.items.map((skill) => `
+              <li class="skill-chip">
+                <span>${escapeHtml(skill.name)}</span>
+                ${skill.level ? `<span class="skill-level">${escapeHtml(skill.level)}</span>` : ''}
+              </li>
+            `).join('')}
+          </ul>
+        </article>
+      `).join('')}
+    </div>
+  `
+}
+
+function renderLanguages(languages) {
+  return `
+    <div class="language-grid">
+      ${languages.map((language) => `
+        <article class="language-card" data-aos="fade-up">
+          <span class="language-mark" aria-hidden="true"></span>
+          <h3>${escapeHtml(language.name)}</h3>
+          <p>${escapeHtml(language.level)}</p>
+        </article>
+      `).join('')}
+    </div>
+  `
+}
+
+function renderProject(project) {
+  return `
+    <article class="project-card" data-aos="fade-up">
+      <div class="project-topline">
+        <span class="project-index" aria-hidden="true">01</span>
+        ${renderPeriod(project.period)}
+      </div>
+      <h3>${escapeHtml(project.title)}</h3>
+      <p class="project-context">${escapeHtml(project.context)}</p>
+      ${renderList(project.details)}
+    </article>
+  `
+}
+
+function renderVolunteering(item) {
+  const organization = item.organization ? ` · ${escapeHtml(item.organization)}` : ''
+
+  return `
+    <article class="volunteer-card" data-aos="fade-up">
+      <div class="card-heading">
+        <h3>${escapeHtml(item.role)}${organization}</h3>
+        ${renderPeriod(item.period)}
+      </div>
+      ${renderList(item.details)}
+    </article>
+  `
+}
+
+function optionalProfileLinks() {
+  return [
+    profile.linkedin && { label: ui.linkedinLabel, href: profile.linkedin },
+    profile.github && { label: ui.githubLabel, href: profile.github },
+  ].filter(Boolean).map((link) => `
+    <a class="text-link" href="${escapeHtml(link.href)}" target="_blank" rel="noreferrer">${escapeHtml(link.label)}</a>
+  `).join('')
+}
+
+const sections = Object.fromEntries(ui.sections.map((section) => [section.id, section]))
+const nav = ui.sections.map((section) => `
+  <a class="nav-link" href="#${escapeHtml(section.id)}">${escapeHtml(section.label)}</a>
+`).join('')
+
+const photo = profile.photo
+  ? `<img class="profile-photo" src="${escapeHtml(profile.photo)}" alt="${escapeHtml(profile.photoAlt || profile.name)}" />`
+  : ''
+const emailLink = professionalEmail
+  ? `<a href="mailto:${escapeHtml(professionalEmail)}">${escapeHtml(professionalEmail)}</a>`
+  : ''
+const contactActions = [
+  professionalEmail
+    ? `<a class="contact-button" href="mailto:${escapeHtml(professionalEmail)}">${escapeHtml(ui.emailLink)}</a>`
+    : '',
+  optionalProfileLinks(),
+].filter(Boolean).join('')
+
+app.innerHTML = `
+  <a class="skip-link" href="#main-content">${escapeHtml(ui.skipToContent)}</a>
+  <nav class="site-nav" aria-label="${escapeHtml(ui.navigation)}">
+    <div class="nav-inner flex items-center">
+      <a class="nav-monogram" href="#top" aria-label="${escapeHtml(profile.name)}">${escapeHtml(profile.monogram)}</a>
+      <div class="nav-links flex items-center">${nav}</div>
+      <button class="print-button inline-flex items-center" type="button" aria-label="${escapeHtml(ui.print)}">
+        <svg aria-hidden="true" viewBox="0 0 20 20" fill="none"><path d="M5.5 7V2.8h9V7m-9 7H3.2V8.5h13.6V14h-2.3m-9 0v3.2h9V14h-9Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M13.2 11.1h1.1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <span>${escapeHtml(ui.print)}</span>
+      </button>
+    </div>
+  </nav>
+  <main id="main-content" class="page-shell mx-auto">
+    <header id="top" class="hero-section flex items-center">
+      <div class="hero-copy" data-aos="fade-up">
+        <p class="hero-kicker">${escapeHtml(profile.tagline)}</p>
+        <h1>${escapeHtml(profile.name)}</h1>
+        <p class="hero-title">${escapeHtml(profile.title)}</p>
+        <p class="hero-search">${escapeHtml(profile.search)}</p>
+        <div class="hero-meta">
+          <span><span class="meta-dot" aria-hidden="true"></span>${escapeHtml(profile.location)}</span>
+          ${emailLink}
+        </div>
+      </div>
+      ${photo ? `<div class="hero-photo-wrap">${photo}</div>` : `<div class="hero-mark" aria-hidden="true">${escapeHtml(profile.monogram)}</div>`}
+      <div class="hero-rule" aria-hidden="true"></div>
+    </header>
+
+    ${renderSection(sections.profile, `
+      <div class="profile-copy" data-aos="fade-up">
+        ${cv.about.map((paragraph) => `<p>${escapeHtml(paragraph)}</p>`).join('')}
+      </div>
+    `)}
+
+    ${renderSection(sections.experience, `
+      <div class="timeline-list">${cv.experience.map(renderExperience).join('')}</div>
+    `)}
+
+    ${renderSection(sections.education, `
+      <div class="education-grid">${cv.education.map(renderEducation).join('')}</div>
+    `)}
+
+    ${renderSection(sections.skills, renderSkills(cv.skills))}
+
+    ${renderSection(sections.languages, renderLanguages(cv.languages))}
+
+    ${renderSection(sections.projects, `
+      <div class="project-list">${cv.projects.map(renderProject).join('')}</div>
+    `, 'project-section')}
+
+    ${renderSection(sections.volunteering, `
+      <div class="volunteer-grid">${cv.volunteering.map(renderVolunteering).join('')}</div>
+    `)}
+
+    ${renderSection(sections.interests, `
+      <ul class="interest-list">${cv.interests.map((interest) => `<li>${escapeHtml(interest)}</li>`).join('')}</ul>
+    `)}
+
+    ${renderSection(sections.contact, `
+      <div class="contact-panel" data-aos="fade-up">
+        <div>
+          ${professionalEmail ? `<a class="contact-email" href="mailto:${escapeHtml(professionalEmail)}">${escapeHtml(professionalEmail)}</a>` : ''}
+          <p class="contact-location">${escapeHtml(profile.location)}</p>
+        </div>
+        ${contactActions ? `<div class="contact-actions">${contactActions}</div>` : ''}
+      </div>
+    `)}
+  </main>
+  <footer class="site-footer"><span>${escapeHtml(profile.name)}</span><span>${escapeHtml(profile.title)}</span></footer>
+`
+
+document.title = `${profile.name} — ${profile.title}`
+document.querySelector('.print-button').addEventListener('click', () => window.print())
+
+const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+AOS.init({
+  once: true,
+  duration: prefersReducedMotion ? 0 : 650,
+  offset: 48,
+  disable: prefersReducedMotion,
+})
+
+const navLinks = [...document.querySelectorAll('.nav-link')]
+const sectionObserver = new IntersectionObserver((entries) => {
+  for (const entry of entries) {
+    if (!entry.isIntersecting) continue
+    navLinks.forEach((link) => {
+      if (link.hash === `#${entry.target.id}`) {
+        link.setAttribute('aria-current', 'location')
+      } else {
+        link.removeAttribute('aria-current')
+      }
+    })
+  }
+}, { rootMargin: '-30% 0px -60% 0px' })
+
+ui.sections.forEach(({ id }) => {
+  const section = document.getElementById(id)
+  if (section) sectionObserver.observe(section)
+})
