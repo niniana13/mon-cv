@@ -6,6 +6,20 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#18382c" />
     <title>CV</title>
+    <script>
+      (() => {
+        let theme
+        try {
+          theme = localStorage.getItem('estefania-cv-theme-v1')
+        } catch {
+          theme = null
+        }
+        if (theme !== 'light' && theme !== 'dark') {
+          theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+        }
+        document.documentElement.dataset.theme = theme
+      })()
+    </script>
   </head>
   <body>
     <div id="app"></div>
@@ -21,7 +35,7 @@
           "professionalEmail": "",
           "photo": "",
           "photoAlt": "",
-          "linkedin": "",
+          "linkedin": "https://www.linkedin.com/in/estefania-aristizabal/",
           "github": ""
         },
         "ui": {
@@ -29,12 +43,20 @@
           "navigation": "Navigation principale",
           "print": "Imprimer / PDF",
           "emailLink": "Écrire un e-mail",
-          "linkedinLabel": "LinkedIn",
+          "linkedinLabel": "Mon profil LinkedIn",
           "githubLabel": "GitHub",
           "legalLabel": "Mentions légales",
           "emailLabel": "E-mail",
           "locationLabel": "Localisation",
           "present": "Aujourd'hui",
+          "discover": "Découvrir mon parcours",
+          "searchLabel": "Recherche de stage",
+          "languageSelector": "Choisir la langue du CV",
+          "languageFrench": "Français",
+          "languageSpanish": "Espagnol",
+          "languageEnglish": "Anglais",
+          "themeToLight": "Activer le mode jour",
+          "themeToDark": "Activer le mode nuit",
           "sections": [
             { "id": "profile", "label": "Profil", "title": "Profil", "eyebrow": "À propos" },
             { "id": "experience", "label": "Expériences", "title": "Expériences professionnelles", "eyebrow": "Parcours" },
@@ -46,6 +68,464 @@
             { "id": "interests", "label": "Intérêts", "title": "Centres d'intérêt", "eyebrow": "En dehors du travail" },
             { "id": "contact", "label": "Contact", "title": "Contact", "eyebrow": "Échangeons" }
           ]
+        },
+        "translations": {
+          "es": {
+            "profile": {
+              "title": "Estudiante de primer año del Máster en Estrategia y Gestión Internacional",
+              "tagline": "Estrategia internacional | Estudios de mercado | Consultoría | Gestión intercultural",
+              "search": "Prácticas de 3 a 6 meses en estudios de mercado, marketing internacional o consultoría estratégica."
+            },
+            "ui": {
+              "skipToContent": "Ir al contenido",
+              "navigation": "Navegación principal",
+              "print": "Imprimir / PDF",
+              "emailLink": "Escríbeme",
+              "linkedinLabel": "Mi perfil de LinkedIn",
+              "legalLabel": "Aviso legal",
+              "emailLabel": "Correo electrónico",
+              "locationLabel": "Ubicación",
+              "present": "Actualidad",
+              "discover": "Descubre mi trayectoria",
+              "searchLabel": "Búsqueda de prácticas",
+              "languageSelector": "Elegir el idioma del CV",
+              "languageFrench": "Francés",
+              "languageSpanish": "Español",
+              "languageEnglish": "Inglés",
+              "themeToLight": "Activar el modo diurno",
+              "themeToDark": "Activar el modo nocturno",
+              "sections": [
+                { "label": "Perfil", "title": "Perfil", "eyebrow": "Sobre mí" },
+                { "label": "Experiencia", "title": "Experiencia profesional", "eyebrow": "Trayectoria" },
+                { "label": "Formación", "title": "Formación", "eyebrow": "Trayectoria" },
+                { "label": "Competencias", "title": "Competencias", "eyebrow": "Especialidades" },
+                { "label": "Idiomas", "title": "Idiomas", "eyebrow": "Internacional" },
+                { "label": "Proyecto", "title": "Proyecto académico", "eyebrow": "Consultoría" },
+                { "label": "Compromiso", "title": "Compromiso asociativo", "eyebrow": "Participación" },
+                { "label": "Intereses", "title": "Intereses personales", "eyebrow": "Fuera del trabajo" },
+                { "label": "Contacto", "title": "Contacto", "eyebrow": "Hablemos" }
+              ]
+            },
+            "about": [
+              "Estudiante de primer año del Máster en Estrategia y Gestión Internacional en la Université Paris-Saclay, me interesan las estrategias de desarrollo internacional de las empresas, el análisis de mercados, la adaptación de la oferta a las necesidades locales y la creación de alianzas comerciales en el extranjero.",
+              "Mis experiencias en estudios de mercado cualitativos, consultoría de gestión y el ámbito diplomático me han permitido desarrollar competencias en análisis estratégico, coordinación de proyectos, comunicación intercultural y atención a clientes internacionales.",
+              "Trilingüe en español, francés e inglés, quiero desarrollarme en un entorno internacional estimulante. También me interesan el análisis de datos y las aplicaciones de la inteligencia artificial generativa en la empresa, especialmente en el ámbito de la vigilancia estratégica."
+            ],
+            "experience": [
+              {
+                "role": "Encuestadora de campo",
+                "period": "Mayo de 2026 – Julio de 2026",
+                "location": "Paris y Île-de-France",
+                "details": [
+                  "Administración de cuestionarios y recopilación de datos entre el público.",
+                  "Realización de encuestas en Versailles y en el marco de una misión para Île-de-France Mobilités.",
+                  "Comunicación con distintos perfiles de participantes."
+                ]
+              },
+              {
+                "role": "Coordinadora de campo en estudios de mercado cualitativos",
+                "period": "Abril de 2026 – Mayo de 2026",
+                "location": "Paris, Lyon y Marseille",
+                "details": [
+                  "Gestión de la relación con clientes en inglés y atención a clientes chinos.",
+                  "Participación en un estudio de mercado cualitativo sobre hábitos de consumo en el sector de los electrodomésticos.",
+                  "Coordinación operativa del trabajo de campo en Lyon y Marseille.",
+                  "Planificación de visitas a domicilio y coordinación de equipos y traductores.",
+                  "Recopilación de datos cualitativos y grabación de entrevistas.",
+                  "Seguimiento del avance del estudio y entrega de resultados a los clientes."
+                ]
+              },
+              {
+                "role": "Asistente administrativa",
+                "context": "Prácticas",
+                "period": "Marzo de 2025 – Junio de 2025",
+                "details": [
+                  "Recepción y asistencia a público internacional en francés, español e inglés.",
+                  "Tramitación, gestión y seguimiento de expedientes consulares.",
+                  "Coordinación logística y protocolaria de la visita oficial del presidente ecuatoriano a Francia.",
+                  "Participación en la organización de eventos culturales y diplomáticos.",
+                  "Gestión de agenda y preparación de reuniones institucionales.",
+                  "Redacción de notas verbales, traducción de documentos oficiales y elaboración de actas.",
+                  "Elaboración de una guía práctica de 40 páginas para ciudadanos ecuatorianos que llegan a Francia, remitida al Ministerio de Relaciones Exteriores de Ecuador.",
+                  "Apoyo a la organización de las elecciones presidenciales, recopilación y análisis de resultados electorales y redacción de un informe de síntesis.",
+                  "Participación en la comunicación interna y externa.",
+                  "Contribución a la mejora de las herramientas organizativas."
+                ]
+              },
+              {
+                "role": "Empleada polivalente",
+                "period": "Junio de 2025 – Agosto de 2025",
+                "details": [
+                  "Reposición de productos y manejo de caja.",
+                  "Atención y asistencia a clientes.",
+                  "Colaboración en el buen funcionamiento de la tienda."
+                ]
+              },
+              {
+                "role": "Profesora particular de español",
+                "period": "Septiembre de 2023 – Junio de 2024",
+                "details": [
+                  "Diseño e impartición de clases personalizadas.",
+                  "Preparación de materiales didácticos adaptados.",
+                  "Seguimiento del progreso y evaluación de los conocimientos lingüísticos.",
+                  "Desarrollo de competencias pedagógicas y relacionales."
+                ]
+              },
+              {
+                "role": "Personal polivalente",
+                "period": "Junio de 2023 – Agosto de 2023",
+                "details": [
+                  "Atención y asistencia a clientes.",
+                  "Toma de pedidos, cobro y gestión del flujo de clientes.",
+                  "Trabajo en equipo en un entorno dinámico.",
+                  "Cumplimiento de procedimientos, capacidad de respuesta y gestión del estrés."
+                ]
+              }
+            ],
+            "education": [
+              {
+                "degree": "Master Stratégie et Management à l'International (SMI) — máster en estrategia y gestión internacional",
+                "period": "Septiembre de 2026 – Agosto de 2028 (finalización prevista)",
+                "details": [
+                  "Estrategia y gestión internacional.",
+                  "Identificación de riesgos geopolíticos.",
+                  "Estrategias de crecimiento internacional.",
+                  "Negociación intercultural.",
+                  "Análisis de casos empresariales reales."
+                ]
+              },
+              {
+                "degree": "Licence de Langues Étrangères Appliquées (LEA) — grado francés en Lenguas Extranjeras Aplicadas",
+                "period": "Septiembre de 2022 – 2025",
+                "details": [
+                  "Titulación con mención Assez Bien.",
+                  "Itinerario de inglés y español.",
+                  "Materias principales: marketing, negocios internacionales, civilización, gestión, economía y derecho.",
+                  "Análisis de mercados anglófonos e hispanohablantes.",
+                  "Gestión intercultural y negociación comercial.",
+                  "Comunicación y redacción profesional."
+                ]
+              },
+              {
+                "degree": "Baccalauréat général — título francés de educación secundaria",
+                "period": "2022",
+                "details": [
+                  "Mención Assez Bien.",
+                  "Especialidades: LLCE inglés y Ciencias Económicas y Sociales."
+                ]
+              }
+            ],
+            "skills": [
+              {
+                "category": "Estrategia y marketing",
+                "items": [
+                  { "name": "Análisis estratégico" },
+                  { "name": "Estudios de mercado cualitativos" },
+                  { "name": "Marketing internacional" },
+                  { "name": "Diagnóstico estratégico" },
+                  { "name": "Análisis intercultural" },
+                  { "name": "Negociación comercial" }
+                ]
+              },
+              {
+                "category": "Gestión y comunicación",
+                "items": [
+                  { "name": "Coordinación de proyectos" },
+                  { "name": "Relación con clientes internacionales" },
+                  { "name": "Comunicación intercultural" },
+                  { "name": "Redacción profesional" },
+                  { "name": "Organización de eventos" },
+                  { "name": "Trabajo en equipo" }
+                ]
+              },
+              {
+                "category": "Herramientas digitales",
+                "items": [
+                  { "name": "Microsoft Office" },
+                  { "name": "Canva" },
+                  { "name": "R Commander – análisis de datos" }
+                ]
+              },
+              {
+                "category": "Cualidades personales",
+                "items": [
+                  { "name": "Capacidad de análisis y síntesis" },
+                  { "name": "Proactividad" },
+                  { "name": "Adaptabilidad" },
+                  { "name": "Rigor" },
+                  { "name": "Autonomía" },
+                  { "name": "Facilidad para las relaciones interpersonales" }
+                ]
+              }
+            ],
+            "languages": [
+              { "name": "Español", "level": "Lengua materna" },
+              { "name": "Francés", "level": "C2" },
+              { "name": "Inglés", "level": "B2-C1" }
+            ],
+            "projects": [
+              {
+                "title": "Proyecto de consultoría de gestión para el Conseil régional d'Île-de-France",
+                "period": "Septiembre de 2026 – Noviembre de 2026",
+                "context": "Proyecto colectivo de primer año de Máster – Université Paris-Saclay.",
+                "details": [
+                  "Estudio del fenómeno del conscious unbossing.",
+                  "Análisis cruzado de testimonios recogidos en entrevistas cualitativas con personal directivo y no directivo.",
+                  "Diagnóstico de las barreras y los factores que facilitan el acceso a puestos directivos.",
+                  "Elaboración de recomendaciones estratégicas para reforzar el atractivo de los puestos de gestión."
+                ]
+              }
+            ],
+            "volunteering": [
+              {
+                "role": "Voluntaria",
+                "period": "Octubre de 2025 – actualidad",
+                "details": [
+                  "Participación en la organización de actividades.",
+                  "Sensibilización sobre reciclaje y reutilización.",
+                  "Desarrollo de competencias de organización y trabajo en equipo."
+                ]
+              },
+              {
+                "role": "Voluntariado en una residencia de mayores",
+                "period": "2025",
+                "details": [
+                  "Participación en una jornada de voluntariado.",
+                  "Contribución a las actividades y al bienestar de los residentes.",
+                  "Desarrollo de habilidades interpersonales y de adaptación."
+                ]
+              }
+            ],
+            "interests": ["Artes visuales", "Dibujo", "Literatura", "Viajes", "Cultura e historia"]
+          },
+          "en": {
+            "profile": {
+              "title": "First-year Master's student in International Strategy and Management",
+              "tagline": "International strategy | Market research | Consulting | Cross-cultural management",
+              "search": "Seeking a 3–6 month internship in market research, international marketing or strategy consulting."
+            },
+            "ui": {
+              "skipToContent": "Skip to content",
+              "navigation": "Main navigation",
+              "print": "Print / PDF",
+              "emailLink": "Send me an email",
+              "linkedinLabel": "My LinkedIn profile",
+              "legalLabel": "Legal notice",
+              "emailLabel": "Email",
+              "locationLabel": "Location",
+              "present": "Present",
+              "discover": "Explore my experience",
+              "searchLabel": "Internship search",
+              "languageSelector": "Choose the CV language",
+              "languageFrench": "French",
+              "languageSpanish": "Spanish",
+              "languageEnglish": "English",
+              "themeToLight": "Switch to day mode",
+              "themeToDark": "Switch to night mode",
+              "sections": [
+                { "label": "Profile", "title": "Profile", "eyebrow": "About me" },
+                { "label": "Experience", "title": "Professional experience", "eyebrow": "Career" },
+                { "label": "Education", "title": "Education", "eyebrow": "Career" },
+                { "label": "Skills", "title": "Skills", "eyebrow": "Expertise" },
+                { "label": "Languages", "title": "Languages", "eyebrow": "International" },
+                { "label": "Project", "title": "Academic project", "eyebrow": "Consulting" },
+                { "label": "Volunteering", "title": "Community involvement", "eyebrow": "Engagement" },
+                { "label": "Interests", "title": "Personal interests", "eyebrow": "Beyond work" },
+                { "label": "Contact", "title": "Contact", "eyebrow": "Get in touch" }
+              ]
+            },
+            "about": [
+              "A first-year Master's student in International Strategy and Management at Université Paris-Saclay, I am interested in companies' international growth strategies, market analysis, adapting offerings to local needs and building business partnerships abroad.",
+              "My experience in qualitative market research, management consulting and the diplomatic sector has helped me develop skills in strategic analysis, project coordination, cross-cultural communication and international client relations.",
+              "Trilingual in Spanish, French and English, I am keen to grow in a stimulating international environment. I am also interested in data analysis and the use of generative artificial intelligence in business, particularly for strategic intelligence."
+            ],
+            "experience": [
+              {
+                "role": "Field Research Interviewer",
+                "period": "May 2026 – July 2026",
+                "location": "Paris and Île-de-France",
+                "details": [
+                  "Administered questionnaires and collected data from members of the public.",
+                  "Conducted surveys in Versailles and as part of an assignment for Île-de-France Mobilités.",
+                  "Communicated with respondents from a range of backgrounds."
+                ]
+              },
+              {
+                "role": "Field Coordinator, Qualitative Market Research",
+                "period": "April 2026 – May 2026",
+                "location": "Paris, Lyon and Marseille",
+                "details": [
+                  "Managed client relationships in English with Chinese clients.",
+                  "Contributed to qualitative market research on consumer habits in the home-appliance sector.",
+                  "Oversaw fieldwork operations in Lyon and Marseille.",
+                  "Scheduled home visits and coordinated teams and interpreters.",
+                  "Collected qualitative data and recorded interviews.",
+                  "Monitored study progress and delivered project outputs to clients."
+                ]
+              },
+              {
+                "role": "Administrative Assistant",
+                "context": "Internship",
+                "period": "March 2025 – June 2025",
+                "details": [
+                  "Welcomed and assisted international visitors in French, Spanish and English.",
+                  "Processed and monitored consular applications.",
+                  "Coordinated logistics and protocol for the Ecuadorian president's official visit to France.",
+                  "Contributed to the organization of cultural and diplomatic events.",
+                  "Managed the agenda and prepared institutional meetings.",
+                  "Drafted verbal notes, translated official documents and prepared meeting reports.",
+                  "Created a 40-page practical guide for Ecuadorian nationals arriving in France, submitted to Ecuador's Ministry of Foreign Affairs.",
+                  "Supported the organization of the presidential elections, compiled and analysed election results, and drafted a summary report.",
+                  "Contributed to internal and external communications.",
+                  "Helped improve organizational tools."
+                ]
+              },
+              {
+                "role": "Store Assistant",
+                "period": "June 2025 – August 2025",
+                "details": [
+                  "Replenished shelves and operated the checkout.",
+                  "Welcomed and assisted customers.",
+                  "Helped ensure the smooth running of the store."
+                ]
+              },
+              {
+                "role": "Private Spanish Tutor",
+                "period": "September 2023 – June 2024",
+                "details": [
+                  "Designed and delivered tailored lessons.",
+                  "Prepared learning materials suited to each student.",
+                  "Tracked progress and assessed language skills.",
+                  "Developed teaching and interpersonal skills."
+                ]
+              },
+              {
+                "role": "Crew Member",
+                "period": "June 2023 – August 2023",
+                "details": [
+                  "Welcomed and assisted customers.",
+                  "Took orders, processed payments and managed customer flow.",
+                  "Worked as part of a team in a fast-paced environment.",
+                  "Followed procedures, responded quickly and managed pressure."
+                ]
+              }
+            ],
+            "education": [
+              {
+                "degree": "Master Stratégie et Management à l'International (SMI) — Master's in International Strategy and Management",
+                "period": "September 2026 – August 2028 (expected completion)",
+                "details": [
+                  "International strategy and management.",
+                  "Identification of geopolitical risks.",
+                  "International growth strategies.",
+                  "Cross-cultural negotiation.",
+                  "Analysis of real-world business cases."
+                ]
+              },
+              {
+                "degree": "Licence de Langues Étrangères Appliquées (LEA) — French undergraduate degree in Applied Foreign Languages",
+                "period": "September 2022 – 2025",
+                "details": [
+                  "Graduated with Assez Bien honours.",
+                  "English–Spanish programme.",
+                  "Core subjects: marketing, international business, civilization, management, economics and law.",
+                  "Analysis of English- and Spanish-speaking markets.",
+                  "Cross-cultural management and business negotiation.",
+                  "Professional communication and writing."
+                ]
+              },
+              {
+                "degree": "Baccalauréat général — French general secondary-school diploma",
+                "period": "2022",
+                "details": [
+                  "Assez Bien honours.",
+                  "Specialisms: English Language, Literature and Culture (LLCE) and Economics and Social Sciences."
+                ]
+              }
+            ],
+            "skills": [
+              {
+                "category": "Strategy and marketing",
+                "items": [
+                  { "name": "Strategic analysis" },
+                  { "name": "Qualitative market research" },
+                  { "name": "International marketing" },
+                  { "name": "Strategic assessment" },
+                  { "name": "Cross-cultural analysis" },
+                  { "name": "Business negotiation" }
+                ]
+              },
+              {
+                "category": "Management and communication",
+                "items": [
+                  { "name": "Project coordination" },
+                  { "name": "International client relations" },
+                  { "name": "Cross-cultural communication" },
+                  { "name": "Professional writing" },
+                  { "name": "Event organization" },
+                  { "name": "Teamwork" }
+                ]
+              },
+              {
+                "category": "Digital tools",
+                "items": [
+                  { "name": "Microsoft Office" },
+                  { "name": "Canva" },
+                  { "name": "R Commander – data analysis" }
+                ]
+              },
+              {
+                "category": "Personal strengths",
+                "items": [
+                  { "name": "Analytical and synthesis skills" },
+                  { "name": "Proactivity" },
+                  { "name": "Adaptability" },
+                  { "name": "Attention to detail" },
+                  { "name": "Autonomy" },
+                  { "name": "Interpersonal skills" }
+                ]
+              }
+            ],
+            "languages": [
+              { "name": "Spanish", "level": "Native" },
+              { "name": "French", "level": "C2" },
+              { "name": "English", "level": "B2-C1" }
+            ],
+            "projects": [
+              {
+                "title": "Management consulting project for the Conseil régional d'Île-de-France",
+                "period": "September 2026 – November 2026",
+                "context": "Group project, first year of Master's – Université Paris-Saclay.",
+                "details": [
+                  "Researched the concept of conscious unbossing.",
+                  "Synthesized testimony from qualitative interviews with managers and non-managers.",
+                  "Identified barriers to and enablers of access to management positions.",
+                  "Developed strategic recommendations to make management roles more attractive."
+                ]
+              }
+            ],
+            "volunteering": [
+              {
+                "role": "Volunteer",
+                "period": "October 2025 – present",
+                "details": [
+                  "Helped organize activities.",
+                  "Raised awareness of recycling and reuse.",
+                  "Developed organizational and teamwork skills."
+                ]
+              },
+              {
+                "role": "Care-home Volunteer",
+                "period": "2025",
+                "details": [
+                  "Took part in a day of volunteering.",
+                  "Helped with activities and residents' well-being.",
+                  "Developed interpersonal and adaptability skills."
+                ]
+              }
+            ],
+            "interests": ["Visual arts", "Drawing", "Literature", "Travel", "Culture and history"]
+          }
         },
         "about": [
           "Étudiante en Master 1 de Stratégie et Management à l'International à l'Université Paris-Saclay, je m'intéresse aux stratégies de développement international des entreprises, à l'analyse des marchés, à l'adaptation des offres aux besoins locaux et à la construction de partenariats commerciaux à l'étranger.",

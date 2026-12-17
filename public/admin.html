@@ -378,6 +378,7 @@
       const DRAFT_KEY = 'estefania-cv-editor-draft-v1'
       const GROUPS = [
         { key: 'profile', title: 'Profil et contact' },
+        { key: 'translations', title: 'Traductions (ES / EN)' },
         { key: 'about', title: 'À propos' },
         { key: 'experience', title: 'Expériences professionnelles' },
         { key: 'education', title: 'Formation' },
@@ -393,11 +394,27 @@
         title: 'Titre',
         tagline: 'Accroche',
         search: 'Recherche de stage',
+        searchLabel: 'Libellé accessible de la recherche',
+        discover: 'Bouton de parcours',
+        languageSelector: 'Libellé du sélecteur de langue',
+        languageFrench: 'Libellé de la langue française',
+        languageSpanish: 'Libellé de la langue espagnole',
+        languageEnglish: 'Libellé de la langue anglaise',
+        themeToLight: 'Libellé du mode jour',
+        themeToDark: 'Libellé du mode nuit',
         location: 'Localisation',
         professionalEmail: 'E-mail professionnel',
         photoAlt: 'Texte alternatif de la photo',
         linkedin: 'Lien LinkedIn',
+        linkedinLabel: 'Libellé du profil LinkedIn',
         github: 'Lien GitHub',
+        emailLink: 'Bouton e-mail',
+        emailLabel: 'Libellé accessible de l’e-mail',
+        navigation: 'Libellé de navigation',
+        skipToContent: 'Lien d’accès au contenu',
+        legalLabel: 'Mentions légales',
+        print: 'Bouton d’impression',
+        present: 'Libellé de date actuelle',
         role: 'Fonction',
         organization: 'Organisation',
         context: 'Contexte',
@@ -412,6 +429,18 @@
         label: 'Libellé de navigation',
         eyebrow: 'Sur-titre',
         id: 'Identifiant',
+        es: 'Espagnol',
+        en: 'Anglais',
+        translations: 'Traductions',
+        ui: 'Interface et navigation',
+        profile: 'Profil',
+        experience: 'Expériences professionnelles',
+        education: 'Formation',
+        skills: 'Compétences',
+        languages: 'Langues',
+        projects: 'Projets',
+        volunteering: 'Engagements associatifs',
+        interests: 'Centres d’intérêt',
       }
       const PRIMITIVE_ARRAY_LABELS = {
         about: 'Paragraphe',
@@ -433,6 +462,8 @@
       const GMAIL_ADDRESS = /[a-z0-9._%+-]+@gmail\.com\b/gi
       const app = {
         data: null,
+        defaultTranslations: {},
+        defaultLinkedin: '',
         sourceHtml: '',
         activeGroup: 'profile',
         saveTimer: 0,
@@ -470,6 +501,32 @@
         return value
       }
 
+      function mergeTranslationDefaults(defaultValue, suppliedValue) {
+        if (Array.isArray(defaultValue)) {
+          const supplied = Array.isArray(suppliedValue) ? suppliedValue : []
+          return Array.from({ length: Math.max(defaultValue.length, supplied.length) }, (_, index) => {
+            if (index >= defaultValue.length) return safeCopy(supplied[index])
+            return mergeTranslationDefaults(defaultValue[index], supplied[index])
+          })
+        }
+        if (defaultValue && typeof defaultValue === 'object') {
+          const supplied = suppliedValue && typeof suppliedValue === 'object' && !Array.isArray(suppliedValue)
+            ? suppliedValue
+            : {}
+          const merged = Object.fromEntries(
+            Object.entries(defaultValue).map(([key, value]) => [
+              key,
+              mergeTranslationDefaults(value, supplied[key]),
+            ]),
+          )
+          for (const [key, value] of Object.entries(supplied)) {
+            if (!Object.prototype.hasOwnProperty.call(defaultValue, key)) merged[key] = safeCopy(value)
+          }
+          return merged
+        }
+        return suppliedValue === undefined ? safeCopy(defaultValue) : safeCopy(suppliedValue)
+      }
+
       function cleanData(input) {
         if (
           !input
@@ -486,6 +543,30 @@
           candidate.profile.professionalEmail = candidate.profile.email
         }
         delete candidate.profile.email
+        if (!Object.prototype.hasOwnProperty.call(candidate.profile, 'linkedin')) {
+          candidate.profile.linkedin = app.defaultLinkedin
+        } else if (typeof candidate.profile.linkedin !== 'string') {
+          candidate.profile.linkedin = ''
+        }
+        candidate.profile.linkedin = candidate.profile.linkedin.trim()
+        if (candidate.profile.linkedin) {
+          let linkedinUrl
+          try {
+            linkedinUrl = new URL(candidate.profile.linkedin)
+          } catch {
+            throw new Error('Le lien LinkedIn doit être une URL HTTPS valide.')
+          }
+          const hostname = linkedinUrl.hostname.toLowerCase()
+          if (
+            linkedinUrl.protocol !== 'https:'
+            || linkedinUrl.username
+            || linkedinUrl.password
+            || (hostname !== 'linkedin.com' && !hostname.endsWith('.linkedin.com'))
+          ) {
+            throw new Error('Le lien doit pointer vers LinkedIn avec une URL HTTPS.')
+          }
+          candidate.profile.linkedin = linkedinUrl.href
+        }
         const arrayKeys = ['about', 'experience', 'education', 'skills', 'languages', 'projects', 'volunteering', 'interests']
         if (arrayKeys.some((key) => !Array.isArray(candidate[key]))) {
           throw new Error('Certaines sections du CV sont absentes ou ne sont pas au bon format.')
@@ -511,6 +592,32 @@
         }
         if (candidate.ui.sections.some((section) => !section || typeof section !== 'object' || Array.isArray(section))) {
           throw new Error('Un libellé de navigation n’est pas valide.')
+        }
+        const uiDefaults = {
+          discover: 'Découvrir mon parcours',
+          searchLabel: 'Recherche de stage',
+          languageSelector: 'Choisir la langue du CV',
+          languageFrench: 'Français',
+          languageSpanish: 'Espagnol',
+          languageEnglish: 'Anglais',
+          themeToLight: 'Activer le mode jour',
+          themeToDark: 'Activer le mode nuit',
+          linkedinLabel: 'Mon profil LinkedIn',
+        }
+        for (const [key, value] of Object.entries(uiDefaults)) {
+          if (typeof candidate.ui[key] !== 'string') candidate.ui[key] = value
+        }
+        const suppliedTranslations = candidate.translations
+          && typeof candidate.translations === 'object'
+          && !Array.isArray(candidate.translations)
+          ? candidate.translations
+          : {}
+        candidate.translations = {}
+        for (const language of ['es', 'en']) {
+          candidate.translations[language] = mergeTranslationDefaults(
+            app.defaultTranslations[language] || {},
+            suppliedTranslations[language],
+          )
         }
         return candidate
       }
@@ -622,6 +729,27 @@
         return ''
       }
 
+      function mirrorTranslationArrayAction(path, action, index) {
+        if (path[0] === 'translations') return
+        for (const language of ['es', 'en']) {
+          const translatedArray = path.reduce((node, key) => node?.[key], app.data.translations[language])
+          if (!Array.isArray(translatedArray)) continue
+          if (action === 'add') {
+            const baseArray = path.reduce((node, key) => node[key], app.data)
+            const template = translatedArray[0] ?? baseArray[index]
+            translatedArray.splice(index, 0, blankLike(template))
+          } else if (action === 'remove') {
+            translatedArray.splice(index, 1)
+          } else if (action === 'up' || action === 'down') {
+            const destination = action === 'up' ? index - 1 : index + 1
+            ;[translatedArray[destination], translatedArray[index]] = [
+              translatedArray[index],
+              translatedArray[destination],
+            ]
+          }
+        }
+      }
+
       function blankTemplate(path, existing) {
         if (existing.length) return blankLike(existing[0])
         const key = String(path[path.length - 1])
@@ -686,12 +814,14 @@
 
       function renderArray(items, path) {
         const collection = make('div', 'collection')
+        const translationArray = path[0] === 'translations'
         if (items.length === 0) collection.append(make('p', 'empty-note', 'Aucun élément. Ajoutez-en un pour compléter cette section.'))
 
         items.forEach((item, index) => {
           const card = make('article', 'item-card')
           const toolbar = make('div', 'item-toolbar')
-          toolbar.append(make('span', 'item-title', itemTitle(item, index)), renderActions(path, index, items.length))
+          toolbar.append(make('span', 'item-title', itemTitle(item, index)))
+          if (!translationArray) toolbar.append(renderActions(path, index, items.length))
           card.append(toolbar)
           if (Array.isArray(item)) {
             card.append(renderArray(item, path.concat(index)))
@@ -705,11 +835,13 @@
           collection.append(card)
         })
 
-        const addButton = make('button', 'button button-small', '+ Ajouter un élément')
-        addButton.type = 'button'
-        addButton.dataset.action = 'add'
-        addButton.dataset.arrayPath = JSON.stringify(path)
-        collection.append(addButton)
+        if (!translationArray) {
+          const addButton = make('button', 'button button-small', '+ Ajouter un élément')
+          addButton.type = 'button'
+          addButton.dataset.action = 'add'
+          addButton.dataset.arrayPath = JSON.stringify(path)
+          collection.append(addButton)
+        }
         return collection
       }
 
@@ -757,6 +889,8 @@
         editorContent.replaceChildren()
         if (group.key === 'profile') {
           editorContent.append(renderObject(app.data.profile, ['profile']), renderPhotoCard())
+        } else if (group.key === 'translations') {
+          editorContent.append(renderObject(app.data.translations, ['translations']))
         } else {
           editorContent.append(renderArray(app.data[group.key], [group.key]))
         }
@@ -813,8 +947,11 @@
         const path = JSON.parse(button.dataset.arrayPath)
         const array = path.reduce((node, key) => node[key], app.data)
         const index = Number(button.dataset.index)
-        switch (button.dataset.action) {
+        const action = button.dataset.action
+        let mutationIndex = index
+        switch (action) {
           case 'add':
+            mutationIndex = array.length
             array.push(blankTemplate(path, array))
             break
           case 'remove':
@@ -829,6 +966,7 @@
           default:
             return
         }
+        mirrorTranslationArrayAction(path, action, mutationIndex)
         renderGroup()
         onDataChanged()
       }
@@ -932,7 +1070,10 @@
           const sourceDocument = new DOMParser().parseFromString(app.sourceHtml, 'text/html')
           const dataBlock = sourceDocument.querySelector('#cv-data')
           if (!dataBlock) throw new Error('Le bloc cv-data est introuvable dans index.html.')
-          const original = cleanData(JSON.parse(dataBlock.textContent))
+          const sourceData = JSON.parse(dataBlock.textContent)
+          app.defaultTranslations = safeCopy(sourceData.translations || {})
+          app.defaultLinkedin = typeof sourceData.profile?.linkedin === 'string' ? sourceData.profile.linkedin : ''
+          const original = cleanData(sourceData)
           app.data = original
 
           try {
