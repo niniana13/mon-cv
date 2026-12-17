@@ -1,5 +1,9 @@
 import './style.css'
 import AOS from 'aos'
+import { gsap } from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+
+gsap.registerPlugin(ScrollTrigger)
 
 const dataElement = document.querySelector('#cv-data')
 const app = document.querySelector('#app')
@@ -77,7 +81,10 @@ function renderSectionHeading(section) {
       <span class="chapter-number" aria-hidden="true">${chapterNumber}</span>
       <div class="chapter-copy">
         <p class="eyebrow">${escapeHtml(section.eyebrow)}</p>
-        <h2 id="${escapeHtml(section.id)}-title">${escapeHtml(section.title)}</h2>
+        <h2 id="${escapeHtml(section.id)}-title">
+          <span class="section-title-text">${escapeHtml(section.title)}</span>
+          <span class="section-title-underline" aria-hidden="true"></span>
+        </h2>
       </div>
     </div>
   `
@@ -116,10 +123,10 @@ function renderLanguages(languages) {
   return `
     <div class="language-grid">
       ${languages.map((language) => `
-        <article class="language-card" data-aos="fade-up">
-          <span class="language-mark" aria-hidden="true"></span>
+        <article class="language-card">
           <h3>${escapeHtml(language.name)}</h3>
-          <p>${escapeHtml(language.level)}</p>
+          <p class="language-level">${escapeHtml(language.level)}</p>
+          <span class="language-divider" aria-hidden="true"></span>
         </article>
       `).join('')}
     </div>
@@ -207,7 +214,7 @@ app.innerHTML = `
   </nav>
   <main id="main-content" class="page-shell mx-auto">
     <header id="top" class="hero-section flex items-center">
-      <div class="hero-copy" data-aos="fade-up">
+      <div class="hero-copy">
         <p class="hero-kicker">${escapeHtml(profile.tagline)}</p>
         <h1 class="hero-name">
           <span class="hero-firstname">${escapeHtml(firstName)}</span>
@@ -289,6 +296,94 @@ AOS.init({
   duration: prefersReducedMotion ? 0 : 650,
   offset: 48,
   disable: prefersReducedMotion,
+})
+
+const motionMedia = gsap.matchMedia()
+motionMedia.add('(prefers-reduced-motion: no-preference)', () => {
+  const firstNameElement = document.querySelector('.hero-firstname')
+  const familyNameElement = document.querySelector('.hero-family-name')
+
+  if (firstNameElement && familyNameElement) {
+    gsap.timeline({ defaults: { ease: 'power2.out' } })
+      .fromTo(firstNameElement, {
+        clipPath: 'inset(0 100% 0 0)',
+      }, {
+        clipPath: 'inset(0 0% 0 0)',
+        duration: 0.85,
+      })
+      .fromTo(familyNameElement, {
+        autoAlpha: 0,
+        y: 5,
+      }, {
+        autoAlpha: 1,
+        y: 0,
+        duration: 0.4,
+      }, '-=0.08')
+  }
+
+  document.querySelectorAll('.section-heading').forEach((heading) => {
+    const chapterNumber = heading.querySelector('.chapter-number')
+    const underline = heading.querySelector('.section-title-underline')
+    if (!chapterNumber || !underline) return
+
+    gsap.timeline({
+      scrollTrigger: {
+        trigger: heading,
+        start: 'top 82%',
+        once: true,
+      },
+    })
+      .fromTo(chapterNumber, {
+        autoAlpha: 0,
+        y: 8,
+      }, {
+        autoAlpha: 1,
+        y: 0,
+        duration: 0.42,
+        ease: 'power2.out',
+      })
+      .fromTo(underline, {
+        scaleX: 0,
+      }, {
+        scaleX: 1,
+        duration: 0.55,
+        ease: 'power2.out',
+      }, 0.08)
+  })
+
+  const languagesSection = document.querySelector('#languages')
+  const languageRows = gsap.utils.toArray('.language-card')
+  const languageDividers = gsap.utils.toArray('.language-divider')
+
+  if (languagesSection && languageRows.length) {
+    gsap.timeline({
+      scrollTrigger: {
+        trigger: languagesSection,
+        start: 'top 78%',
+        once: true,
+      },
+    })
+      .fromTo(languageRows, {
+        autoAlpha: 0,
+        y: 10,
+      }, {
+        autoAlpha: 1,
+        y: 0,
+        duration: 0.4,
+        stagger: 0.12,
+        ease: 'power2.out',
+      })
+      .fromTo(languageDividers, {
+        scaleX: 0,
+      }, {
+        scaleX: 1,
+        duration: 0.5,
+        stagger: 0.12,
+        ease: 'power2.out',
+      }, 0.08)
+  }
+
+  void document.fonts.ready.then(() => ScrollTrigger.refresh())
 })
 
 const navLinks = [...document.querySelectorAll('.nav-link')]
