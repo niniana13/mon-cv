@@ -19,6 +19,7 @@
     "@tailwindcss/vite": "^4.3.5",
     "aos": "^2.3.4",
     "gsap": "^3.15.1",
+    "lucide": "^1.94.0",
     "tailwindcss": "^4.3.5"
   }
 }

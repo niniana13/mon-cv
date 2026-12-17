@@ -2,6 +2,19 @@ import './style.css'
 import AOS from 'aos'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import {
+  BriefcaseBusiness,
+  FileText,
+  GraduationCap,
+  HeartHandshake,
+  Languages,
+  Mail,
+  Palette,
+  Printer,
+  UserRound,
+  Wrench,
+  createIcons,
+} from 'lucide'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -19,6 +32,17 @@ const nameParts = profile.name.trim().split(/\s+/).filter(Boolean)
 const firstName = nameParts.shift() ?? ''
 const familyName = nameParts.join(' ')
 const university = cv.education.find(({ degree = '' }) => /master/i.test(degree))?.institution ?? ''
+const sectionIconNames = {
+  profile: 'user-round',
+  experience: 'briefcase-business',
+  education: 'graduation-cap',
+  skills: 'wrench',
+  languages: 'languages',
+  projects: 'file-text',
+  volunteering: 'heart-handshake',
+  interests: 'palette',
+  contact: 'mail',
+}
 
 function escapeHtml(value = '') {
   return String(value).replace(/[&<>"']/g, (character) => ({
@@ -75,16 +99,20 @@ function renderEducation(item) {
 function renderSectionHeading(section) {
   const chapterIndex = ui.sections.findIndex(({ id }) => id === section.id)
   const chapterNumber = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'][chapterIndex] ?? String(chapterIndex + 1)
+  const iconName = sectionIconNames[section.id]
 
   return `
     <div class="section-heading">
       <span class="chapter-number" aria-hidden="true">${chapterNumber}</span>
       <div class="chapter-copy">
         <p class="eyebrow">${escapeHtml(section.eyebrow)}</p>
-        <h2 id="${escapeHtml(section.id)}-title">
-          <span class="section-title-text">${escapeHtml(section.title)}</span>
-          <span class="section-title-underline" aria-hidden="true"></span>
-        </h2>
+        <div class="section-title-row">
+          ${iconName ? `<span class="section-seal" aria-hidden="true"><i data-lucide="${iconName}"></i></span>` : ''}
+          <h2 id="${escapeHtml(section.id)}-title">
+            <span class="section-title-text">${escapeHtml(section.title)}</span>
+            <span class="section-title-underline" aria-hidden="true"></span>
+          </h2>
+        </div>
       </div>
     </div>
   `
@@ -207,7 +235,7 @@ app.innerHTML = `
       <a class="nav-monogram" href="#top" aria-label="${escapeHtml(profile.name)}">${escapeHtml(profile.monogram)}</a>
       <div class="nav-links flex items-center">${nav}</div>
       <button class="print-button inline-flex items-center" type="button" aria-label="${escapeHtml(ui.print)}">
-        <svg aria-hidden="true" viewBox="0 0 20 20" fill="none"><path d="M5.5 7V2.8h9V7m-9 7H3.2V8.5h13.6V14h-2.3m-9 0v3.2h9V14h-9Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M13.2 11.1h1.1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <i data-lucide="printer" aria-hidden="true"></i>
         <span>${escapeHtml(ui.print)}</span>
       </button>
     </div>
@@ -286,6 +314,23 @@ app.innerHTML = `
     <a href="/mentions-legales.html">${escapeHtml(ui.legalLabel)}</a>
   </footer>
 `
+
+createIcons({
+  icons: {
+    UserRound,
+    BriefcaseBusiness,
+    GraduationCap,
+    Wrench,
+    Languages,
+    FileText,
+    HeartHandshake,
+    Palette,
+    Mail,
+    Printer,
+  },
+  root: app,
+  attrs: { 'aria-hidden': 'true', 'stroke-width': '1.5' },
+})
 
 document.title = `${profile.name} — ${profile.title}`
 document.querySelector('.print-button').addEventListener('click', () => window.print())
