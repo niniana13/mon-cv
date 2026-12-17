@@ -40,7 +40,7 @@ const DEFAULT_UI = {
   linkedinLabel: 'Mon profil LinkedIn',
   githubLabel: 'GitHub',
   legalLabel: 'Mentions légales',
-  emailLabel: 'E-mail',
+  emailLabel: 'E-mail professionnel',
   locationLabel: 'Localisation',
   present: "Aujourd'hui",
   discover: 'Découvrir mon parcours',
@@ -337,12 +337,16 @@ const linkedinHeroLink = linkedinUrl
       <i data-lucide="external-link" aria-hidden="true"></i>
     </a>`
   : ''
-const contactActions = [
-  professionalEmail
-    ? `<a class="contact-button" href="mailto:${escapeHtml(professionalEmail)}"><span ${i18nAttributes(['ui', 'emailLink'])}>${escapeHtml(ui.emailLink)}</span></a>`
-    : '',
-  optionalProfileLinks(),
-].filter(Boolean).join('')
+const contactEmail = professionalEmail
+  ? `<div class="contact-email-wrap">
+      <span class="contact-icon-seal" aria-hidden="true"><i data-lucide="mail"></i></span>
+      <div class="contact-email-copy">
+        <span class="contact-email-label" ${i18nAttributes(['ui', 'emailLabel'])}>${escapeHtml(ui.emailLabel)}</span>
+        <a class="contact-email" href="mailto:${escapeHtml(professionalEmail)}">${escapeHtml(professionalEmail)}</a>
+      </div>
+    </div>`
+  : ''
+const contactActions = optionalProfileLinks()
 
 app.innerHTML = `
   <a class="skip-link" href="#main-content" ${i18nAttributes(['ui', 'skipToContent'])}>${escapeHtml(ui.skipToContent)}</a>
@@ -429,8 +433,8 @@ app.innerHTML = `
 
     ${renderSection(sections.contact, `
       <div class="contact-panel" data-aos="fade-up">
-        <div>
-          ${professionalEmail ? `<a class="contact-email" href="mailto:${escapeHtml(professionalEmail)}" ${i18nAttributes(['ui', 'emailLabel'], 'aria-label')}>${escapeHtml(professionalEmail)}</a>` : ''}
+        <div class="contact-details">
+          ${contactEmail}
           <p class="contact-location">${escapeHtml(profile.location)}</p>
         </div>
         ${contactActions ? `<div class="contact-actions">${contactActions}</div>` : ''}
@@ -440,7 +444,7 @@ app.innerHTML = `
   <footer class="site-footer">
     <span>${escapeHtml(profile.name)}</span>
     <span ${i18nAttributes(['profile', 'title'])}>${escapeHtml(profile.title)}</span>
-    <a href="/mentions-legales.html" ${i18nAttributes(['ui', 'legalLabel'])}>${escapeHtml(ui.legalLabel)}</a>
+    <a href="./mentions-legales.html" ${i18nAttributes(['ui', 'legalLabel'])}>${escapeHtml(ui.legalLabel)}</a>
   </footer>
 `
 

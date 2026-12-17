@@ -1044,11 +1044,53 @@ button:focus-visible {
   color: var(--heading);
 }
 
+.contact-details {
+  min-width: 0;
+}
+
+.contact-email-wrap {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.contact-icon-seal {
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid var(--seal-border);
+  border-radius: 50%;
+  color: var(--burgundy);
+}
+
+.contact-icon-seal svg {
+  width: 15px;
+  height: 15px;
+}
+
+.contact-email-copy {
+  display: grid;
+  min-width: 0;
+  gap: 0.15rem;
+}
+
+.contact-email-label {
+  color: var(--burgundy);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
 .contact-email {
+  overflow-wrap: anywhere;
   color: var(--heading);
   font-family: var(--font-editorial);
   font-style: italic;
-  font-size: clamp(1.2rem, 3vw, 2rem);
+  font-size: clamp(1rem, 2.2vw, 1.55rem);
   text-decoration: none;
   text-underline-offset: 5px;
 }

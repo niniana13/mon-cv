@@ -1,0 +1,1171 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f1f4f2" />
+    <title>Éditeur du CV</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font-family: "Inter Variable", "Avenir Next", Avenir, "Segoe UI", sans-serif;
+        color: #1f1f1f;
+        background: #ffffff;
+        font-synthesis: none;
+        text-rendering: optimizeLegibility;
+        --ink: #1f1f1f;
+        --forest: #18382c;
+        --burgundy: #6f243e;
+        --muted: #58645e;
+        --line: #d9e1dc;
+        --accent: #18382c;
+        --paper: #ffffff;
+        --fog: #f1f4f2;
+        --danger: #6f243e;
+        --shadow: 0 16px 44px rgb(24 56 44 / 8%);
+      }
+
+      * { box-sizing: border-box; }
+      body { min-width: 320px; margin: 0; }
+      button, input, textarea { font: inherit; }
+      button, a { -webkit-tap-highlight-color: transparent; }
+      a { color: inherit; }
+      button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible {
+        outline: 3px solid var(--burgundy);
+        outline-offset: 3px;
+      }
+
+      .topbar {
+        position: sticky;
+        z-index: 5;
+        top: 0;
+        display: flex;
+        min-height: 76px;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1.5rem;
+        padding: 0.8rem clamp(1rem, 3vw, 2.5rem);
+        border-bottom: 1px solid var(--line);
+        background: rgb(241 244 242 / 95%);
+        backdrop-filter: blur(14px);
+      }
+
+      .brand { display: flex; align-items: center; gap: 0.8rem; min-width: 200px; }
+      .brand-mark {
+        display: grid;
+        width: 40px;
+        height: 40px;
+        flex: 0 0 auto;
+        place-items: center;
+        border: 1px solid #c9d6ce;
+        border-radius: 50%;
+        color: var(--forest);
+        font-family: "Cormorant Garamond Variable", Georgia, serif;
+        font-size: 1.1rem;
+        font-weight: 700;
+      }
+      .brand-copy { display: grid; gap: 0.1rem; }
+      .brand-copy strong { color: var(--forest); font-family: "Cormorant Garamond Variable", Georgia, serif; font-size: 1.2rem; font-weight: 500; }
+      .brand-copy span { color: var(--muted); font-size: 0.72rem; }
+      .toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0.5rem; }
+      .button {
+        display: inline-flex;
+        min-height: 40px;
+        align-items: center;
+        justify-content: center;
+        gap: 0.45rem;
+        padding: 0.58rem 0.85rem;
+        border: 1px solid #b8c6bd;
+        border-radius: 999px;
+        background: transparent;
+        color: var(--ink);
+        cursor: pointer;
+        font-size: 0.76rem;
+        font-weight: 650;
+        text-decoration: none;
+        transition: background 150ms ease, border-color 150ms ease, transform 150ms ease;
+      }
+      .button:hover { border-color: var(--forest); background: var(--fog); }
+      .button:active { transform: translateY(1px); }
+      .button-primary { border-color: var(--forest); background: var(--forest); color: white; }
+      .button-primary:hover { border-color: #244b3b; background: #244b3b; }
+      .button-publish { border-color: var(--burgundy); background: var(--burgundy); color: white; }
+      .button-publish:hover { border-color: #812d4b; background: #812d4b; }
+      .button-danger { color: var(--danger); }
+      .button-small { min-height: 32px; padding: 0.35rem 0.58rem; border-radius: 0.4rem; font-size: 0.7rem; }
+      .icon { width: 16px; height: 16px; }
+      .status {
+        width: 100%;
+        min-height: 1.1rem;
+        margin: 0;
+        color: var(--muted);
+        font-size: 0.72rem;
+        text-align: right;
+      }
+      .status[data-kind="error"] { color: var(--danger); }
+      .status[data-kind="success"] { color: #365f48; }
+      .status[data-kind="warning"] { color: var(--burgundy); }
+
+      .workspace {
+        display: grid;
+        width: min(100% - 3rem, 1600px);
+        grid-template-columns: 200px minmax(350px, 1fr) minmax(340px, 0.95fr);
+        align-items: start;
+        gap: 1.25rem;
+        margin: 1.4rem auto 3rem;
+      }
+      .section-nav {
+        position: sticky;
+        top: 92px;
+        display: grid;
+        gap: 0.3rem;
+        padding: 0.6rem;
+        border: 1px solid var(--line);
+        border-radius: 0.7rem;
+        background: rgb(241 244 242 / 90%);
+      }
+      .section-nav button {
+        width: 100%;
+        padding: 0.72rem 0.7rem;
+        border: 0;
+        border-radius: 0.42rem;
+        background: transparent;
+        color: #56615d;
+        cursor: pointer;
+        font-size: 0.78rem;
+        text-align: left;
+      }
+      .section-nav button:hover { background: var(--fog); }
+      .section-nav button[aria-current="page"] { background: #e2ebe5; color: var(--forest); font-weight: 700; }
+      .editor-panel, .preview-panel {
+        min-width: 0;
+        border: 1px solid var(--line);
+        border-radius: 0.8rem;
+        background: var(--paper);
+        box-shadow: var(--shadow);
+      }
+      .panel-heading {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 1.35rem 1.45rem;
+        border-bottom: 1px solid var(--line);
+      }
+      .eyebrow {
+        margin: 0 0 0.35rem;
+        color: var(--accent);
+        font-size: 0.67rem;
+        font-weight: 750;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+      h1, h2, h3, p { margin-top: 0; }
+      .panel-heading h1, .panel-heading h2 {
+        margin: 0;
+        color: var(--forest);
+        font-family: "Cormorant Garamond Variable", Georgia, "Times New Roman", serif;
+        font-style: italic;
+        font-size: 1.7rem;
+        font-weight: 400;
+        letter-spacing: -0.035em;
+      }
+      .panel-heading p:last-child { margin: 0.45rem 0 0; color: var(--muted); font-size: 0.78rem; line-height: 1.5; }
+      .editor-content { padding: 1.4rem; }
+      .field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.85rem; }
+      .field { display: grid; min-width: 0; gap: 0.4rem; }
+      .field-wide { grid-column: 1 / -1; }
+      .field label, .field-label { color: #48524e; font-size: 0.75rem; font-weight: 700; }
+      .field input, .field textarea {
+        width: 100%;
+        min-width: 0;
+        padding: 0.68rem 0.75rem;
+        border: 1px solid #d1dcd5;
+        border-radius: 0.4rem;
+        background: #fff;
+        color: var(--ink);
+        font-size: 0.84rem;
+        line-height: 1.45;
+      }
+      .field textarea { min-height: 78px; resize: vertical; }
+      .field input::placeholder, .field textarea::placeholder { color: #929a95; }
+      .field input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--accent); }
+      .checkbox-line { display: flex; align-items: center; gap: 0.6rem; padding-block: 0.5rem; }
+      .checkbox-line label { cursor: pointer; }
+
+      .collection { display: grid; gap: 0.8rem; }
+      .item-card {
+        min-width: 0;
+        padding: 1rem;
+        border: 1px solid var(--line);
+        border-radius: 0.6rem;
+        background: var(--paper);
+      }
+      .item-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.6rem;
+        margin-bottom: 0.85rem;
+      }
+      .item-title { overflow: hidden; color: #59635f; font-size: 0.72rem; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+      .item-actions { display: flex; flex: 0 0 auto; gap: 0.28rem; }
+      .item-actions button {
+        display: grid;
+        width: 29px;
+        height: 29px;
+        place-items: center;
+        border: 1px solid #d8dcd4;
+        border-radius: 0.35rem;
+        background: white;
+        color: #48524e;
+        cursor: pointer;
+      }
+      .item-actions button:hover:not(:disabled) { border-color: var(--burgundy); color: var(--burgundy); }
+      .item-actions button:disabled { opacity: 0.38; cursor: not-allowed; }
+      .item-actions .remove-item { color: var(--danger); }
+      .nested-list { display: grid; gap: 0.6rem; margin-top: 0.9rem; padding-top: 0.9rem; border-top: 1px solid var(--line); }
+      .nested-list > .field-label { margin-bottom: -0.2rem; }
+      .array-actions { display: flex; flex-wrap: wrap; gap: 0.55rem; margin-top: 0.85rem; }
+      .empty-note { margin: 0; padding: 0.75rem; border-radius: 0.4rem; background: var(--fog); color: var(--muted); font-size: 0.76rem; }
+
+      .photo-card {
+        display: grid;
+        grid-template-columns: 92px minmax(0, 1fr);
+        align-items: center;
+        gap: 1rem;
+        margin-top: 1.2rem;
+        padding: 1rem;
+        border: 1px solid var(--line);
+        border-radius: 0.6rem;
+        background: var(--paper);
+      }
+      .photo-frame {
+        display: grid;
+        width: 92px;
+        height: 92px;
+        overflow: hidden;
+        place-items: center;
+        border: 1px dashed #b8c6bd;
+        border-radius: 50%;
+        background: var(--fog);
+        color: var(--forest);
+        font-family: "Cormorant Garamond Variable", Georgia, serif;
+        font-size: 1.1rem;
+      }
+      .photo-frame img { width: 100%; height: 100%; object-fit: cover; }
+      .photo-controls { display: grid; justify-items: start; gap: 0.5rem; }
+      .photo-controls p { margin: 0; color: var(--muted); font-size: 0.72rem; line-height: 1.45; }
+      .photo-file { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); }
+      .photo-label { display: inline-flex; cursor: pointer; }
+
+      .preview-panel { position: sticky; top: 92px; overflow: hidden; }
+      .preview-heading { padding: 1rem 1.1rem; }
+      .preview-heading h2 { font-size: 1.35rem; }
+      .preview-heading p:last-child { margin-top: 0.3rem; }
+      .preview-frame-wrap { padding: 0 0.75rem 0.75rem; }
+      .preview-frame {
+        display: block;
+        width: 100%;
+        height: min(78vh, 880px);
+        min-height: 480px;
+        border: 1px solid var(--line);
+        border-radius: 0.45rem;
+        background: var(--fog);
+      }
+      .privacy-note {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.55rem;
+        margin: 0 1.1rem 1.1rem;
+        padding: 0.75rem;
+        border-radius: 0.45rem;
+        background: var(--fog);
+        color: #46534c;
+        font-size: 0.7rem;
+        line-height: 1.5;
+      }
+      .privacy-note svg { flex: 0 0 auto; width: 15px; height: 15px; margin-top: 1px; }
+      .fatal { width: min(700px, calc(100% - 2rem)); margin: 4rem auto; padding: 2rem; border: 1px solid var(--line); border-radius: 0.35rem; background: white; }
+      .fatal h1 { color: var(--forest); font-family: "Cormorant Garamond Variable", Georgia, serif; font-style: italic; font-weight: 500; }
+      .fatal p { color: var(--muted); line-height: 1.6; }
+      .hidden { display: none !important; }
+
+      @media (max-width: 1180px) {
+        .workspace { grid-template-columns: 180px minmax(300px, 1fr); }
+        .preview-panel { position: static; grid-column: 2; }
+        .preview-frame { height: 700px; }
+      }
+      @media (max-width: 760px) {
+        .topbar { position: static; align-items: flex-start; flex-direction: column; gap: 0.8rem; }
+        .brand { min-width: auto; }
+        .toolbar { justify-content: flex-start; }
+        .status { text-align: left; }
+        .workspace { width: calc(100% - 1.25rem); grid-template-columns: 1fr; gap: 0.8rem; margin-top: 0.7rem; }
+        .section-nav { position: static; display: flex; overflow-x: auto; padding: 0.4rem; scrollbar-width: thin; }
+        .section-nav button { width: auto; flex: 0 0 auto; white-space: nowrap; }
+        .editor-panel, .preview-panel { grid-column: 1; }
+        .preview-frame { height: 70vh; min-height: 520px; }
+        .panel-heading, .editor-content { padding: 1.1rem; }
+      }
+      @media (max-width: 460px) {
+        .field-grid { grid-template-columns: 1fr; }
+        .field-wide { grid-column: auto; }
+        .toolbar .button { min-height: 36px; padding-inline: 0.65rem; font-size: 0.7rem; }
+        .photo-card { grid-template-columns: 68px minmax(0, 1fr); }
+        .photo-frame { width: 68px; height: 68px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="./index.html" aria-label="Retour au CV">
+        <span class="brand-mark" aria-hidden="true">EA</span>
+        <span class="brand-copy"><strong>Éditeur du CV</strong><span>Un outil local, sans compte</span></span>
+      </a>
+      <div class="toolbar" aria-label="Actions du CV">
+        <button class="button" id="import-button" type="button">Importer JSON</button>
+        <input class="hidden" id="import-file" type="file" accept=".json,application/json" />
+        <button class="button" id="export-button" type="button">Exporter JSON</button>
+        <button class="button" id="reset-button" type="button">Annuler le brouillon</button>
+        <button class="button button-publish" id="publish-button" type="button">Publier</button>
+        <p class="status" id="status" role="status" aria-live="polite">Chargement des données du CV…</p>
+      </div>
+    </header>
+
+    <div class="workspace hidden" id="workspace">
+      <nav class="section-nav" id="section-tabs" aria-label="Sections à modifier"></nav>
+      <section class="editor-panel" aria-live="polite">
+        <header class="panel-heading">
+          <div>
+            <p class="eyebrow">Édition</p>
+            <h1 id="editor-title">Profil et contact</h1>
+            <p>Les modifications sont enregistrées automatiquement dans ce navigateur.</p>
+          </div>
+        </header>
+        <div class="editor-content" id="editor-content"></div>
+      </section>
+      <aside class="preview-panel" aria-label="Aperçu du CV">
+        <header class="panel-heading preview-heading">
+          <div><p class="eyebrow">En direct</p><h2>Aperçu du CV</h2><p>Le rendu reflète les changements enregistrés.</p></div>
+        </header>
+        <div class="preview-frame-wrap">
+          <iframe
+            class="preview-frame"
+            id="preview-frame"
+            title="Aperçu du CV modifié"
+            sandbox="allow-scripts allow-same-origin"
+            referrerpolicy="no-referrer"
+          ></iframe>
+        </div>
+        <p class="privacy-note">
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 2.5 16 5v4.1c0 3.8-2.6 6.7-6 8.4-3.4-1.7-6-4.6-6-8.4V5l6-2.5Z" stroke="currentColor" stroke-width="1.4"/><path d="m7.4 9.9 1.7 1.7 3.5-3.7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Les brouillons restent dans le stockage local de ce navigateur. Aucune base de données ni aucun compte utilisateur.</span>
+        </p>
+      </aside>
+    </div>
+
+    <main class="fatal hidden" id="fatal" role="alert">
+      <h1>Impossible d’ouvrir les données du CV</h1>
+      <p id="fatal-message"></p>
+      <a class="button" href="./index.html">Retour au CV</a>
+    </main>
+
+    <script>
+      const DRAFT_KEY = 'estefania-cv-editor-draft-v2'
+      const LEGACY_DRAFT_KEY = 'estefania-cv-editor-draft-v1'
+      const GROUPS = [
+        { key: 'profile', title: 'Profil et contact' },
+        { key: 'translations', title: 'Traductions (ES / EN)' },
+        { key: 'about', title: 'À propos' },
+        { key: 'experience', title: 'Expériences professionnelles' },
+        { key: 'education', title: 'Formation' },
+        { key: 'skills', title: 'Compétences' },
+        { key: 'languages', title: 'Langues' },
+        { key: 'projects', title: 'Projet académique' },
+        { key: 'volunteering', title: 'Engagements associatifs' },
+        { key: 'interests', title: 'Centres d’intérêt' },
+      ]
+      const LABELS = {
+        name: 'Intitulé',
+        monogram: 'Monogramme',
+        title: 'Titre',
+        tagline: 'Accroche',
+        search: 'Recherche de stage',
+        searchLabel: 'Libellé accessible de la recherche',
+        discover: 'Bouton de parcours',
+        languageSelector: 'Libellé du sélecteur de langue',
+        languageFrench: 'Libellé de la langue française',
+        languageSpanish: 'Libellé de la langue espagnole',
+        languageEnglish: 'Libellé de la langue anglaise',
+        themeToLight: 'Libellé du mode jour',
+        themeToDark: 'Libellé du mode nuit',
+        location: 'Localisation',
+        professionalEmail: 'E-mail professionnel',
+        photoAlt: 'Texte alternatif de la photo',
+        linkedin: 'Lien LinkedIn',
+        linkedinLabel: 'Libellé du profil LinkedIn',
+        github: 'Lien GitHub',
+        emailLink: 'Bouton e-mail',
+        emailLabel: 'Libellé accessible de l’e-mail',
+        navigation: 'Libellé de navigation',
+        skipToContent: 'Lien d’accès au contenu',
+        legalLabel: 'Mentions légales',
+        print: 'Bouton d’impression',
+        present: 'Libellé de date actuelle',
+        role: 'Fonction',
+        organization: 'Organisation',
+        context: 'Contexte',
+        period: 'Période',
+        featured: 'Mettre en valeur',
+        details: 'Missions et réalisations',
+        institution: 'Établissement',
+        degree: 'Diplôme ou formation',
+        category: 'Catégorie',
+        items: 'Compétences de cette catégorie',
+        level: 'Niveau (facultatif)',
+        label: 'Libellé de navigation',
+        eyebrow: 'Sur-titre',
+        id: 'Identifiant',
+        es: 'Espagnol',
+        en: 'Anglais',
+        translations: 'Traductions',
+        ui: 'Interface et navigation',
+        profile: 'Profil',
+        experience: 'Expériences professionnelles',
+        education: 'Formation',
+        skills: 'Compétences',
+        languages: 'Langues',
+        projects: 'Projets',
+        volunteering: 'Engagements associatifs',
+        interests: 'Centres d’intérêt',
+      }
+      const PRIMITIVE_ARRAY_LABELS = {
+        about: 'Paragraphe',
+        interests: 'Centre d’intérêt',
+        details: 'Mission ou réalisation',
+      }
+      const EMPTY_TEMPLATES = {
+        about: '',
+        interests: '',
+        details: '',
+        experience: { role: '', organization: '', context: '', period: '', location: '', featured: false, details: [] },
+        education: { institution: '', degree: '', period: '', details: [] },
+        skills: { category: '', items: [] },
+        items: { name: '', level: null },
+        languages: { name: '', level: '' },
+        projects: { title: '', period: '', context: '', details: [] },
+        volunteering: { role: '', organization: '', period: '', details: [] },
+      }
+      const GMAIL_ADDRESS = /[a-z0-9._%+-]+@gmail\.com\b/gi
+      const PROFESSIONAL_EMAIL = 'estefania.aristizabal.pro@gmail.com'
+      const app = {
+        data: null,
+        defaultTranslations: {},
+        defaultLinkedin: '',
+        defaultProfessionalEmail: '',
+        sourceHtml: '',
+        activeGroup: 'profile',
+        saveTimer: 0,
+        previewTimer: 0,
+      }
+
+      const $ = (selector) => document.querySelector(selector)
+      const status = $('#status')
+      const editorContent = $('#editor-content')
+      const tabs = $('#section-tabs')
+      const workspace = $('#workspace')
+      const previewFrame = $('#preview-frame')
+
+      function setStatus(message, kind = '') {
+        status.textContent = message
+        status.dataset.kind = kind
+      }
+
+      function setPath(root, path, value) {
+        const lastKey = path[path.length - 1]
+        const parent = path.slice(0, -1).reduce((node, key) => node[key], root)
+        parent[lastKey] = value
+      }
+
+      function safeCopy(value) {
+        if (typeof value === 'string') return sanitizeGmailAddresses(value).value
+        if (Array.isArray(value)) return value.map(safeCopy)
+        if (value && typeof value === 'object') {
+          return Object.fromEntries(
+            Object.entries(value)
+              .filter(([key]) => !['__proto__', 'prototype', 'constructor'].includes(key))
+              .map(([key, child]) => [key, safeCopy(child)]),
+          )
+        }
+        return value
+      }
+
+      function sanitizeGmailAddresses(value) {
+        let removed = false
+        const sanitized = value.replace(GMAIL_ADDRESS, (address) => {
+          if (address.toLowerCase() === PROFESSIONAL_EMAIL) return address
+          removed = true
+          return ''
+        })
+        GMAIL_ADDRESS.lastIndex = 0
+        return { value: sanitized, removed }
+      }
+
+      function mergeTranslationDefaults(defaultValue, suppliedValue) {
+        if (Array.isArray(defaultValue)) {
+          const supplied = Array.isArray(suppliedValue) ? suppliedValue : []
+          return Array.from({ length: Math.max(defaultValue.length, supplied.length) }, (_, index) => {
+            if (index >= defaultValue.length) return safeCopy(supplied[index])
+            return mergeTranslationDefaults(defaultValue[index], supplied[index])
+          })
+        }
+        if (defaultValue && typeof defaultValue === 'object') {
+          const supplied = suppliedValue && typeof suppliedValue === 'object' && !Array.isArray(suppliedValue)
+            ? suppliedValue
+            : {}
+          const merged = Object.fromEntries(
+            Object.entries(defaultValue).map(([key, value]) => [
+              key,
+              mergeTranslationDefaults(value, supplied[key]),
+            ]),
+          )
+          for (const [key, value] of Object.entries(supplied)) {
+            if (!Object.prototype.hasOwnProperty.call(defaultValue, key)) merged[key] = safeCopy(value)
+          }
+          return merged
+        }
+        return suppliedValue === undefined ? safeCopy(defaultValue) : safeCopy(suppliedValue)
+      }
+
+      function cleanData(input) {
+        if (
+          !input
+          || typeof input !== 'object'
+          || Array.isArray(input)
+          || !input.profile
+          || typeof input.profile !== 'object'
+          || Array.isArray(input.profile)
+        ) {
+          throw new Error('Le fichier ne contient pas les données attendues du CV.')
+        }
+        const candidate = safeCopy(input)
+        if (!candidate.profile.professionalEmail && candidate.profile.email) {
+          candidate.profile.professionalEmail = candidate.profile.email
+        }
+        delete candidate.profile.email
+        if (!Object.prototype.hasOwnProperty.call(candidate.profile, 'linkedin')) {
+          candidate.profile.linkedin = app.defaultLinkedin
+        } else if (typeof candidate.profile.linkedin !== 'string') {
+          candidate.profile.linkedin = ''
+        }
+        candidate.profile.linkedin = candidate.profile.linkedin.trim()
+        if (candidate.profile.linkedin) {
+          let linkedinUrl
+          try {
+            linkedinUrl = new URL(candidate.profile.linkedin)
+          } catch {
+            throw new Error('Le lien LinkedIn doit être une URL HTTPS valide.')
+          }
+          const hostname = linkedinUrl.hostname.toLowerCase()
+          if (
+            linkedinUrl.protocol !== 'https:'
+            || linkedinUrl.username
+            || linkedinUrl.password
+            || (hostname !== 'linkedin.com' && !hostname.endsWith('.linkedin.com'))
+          ) {
+            throw new Error('Le lien doit pointer vers LinkedIn avec une URL HTTPS.')
+          }
+          candidate.profile.linkedin = linkedinUrl.href
+        }
+        const arrayKeys = ['about', 'experience', 'education', 'skills', 'languages', 'projects', 'volunteering', 'interests']
+        if (arrayKeys.some((key) => !Array.isArray(candidate[key]))) {
+          throw new Error('Certaines sections du CV sont absentes ou ne sont pas au bon format.')
+        }
+        const recordKeys = ['experience', 'education', 'skills', 'languages', 'projects', 'volunteering']
+        if (recordKeys.some((key) => candidate[key].some((item) => !item || typeof item !== 'object' || Array.isArray(item)))) {
+          throw new Error('Une entrée de section n’est pas un objet valide.')
+        }
+        if (candidate.skills.some((group) => !Array.isArray(group.items) || group.items.some((skill) => !skill || typeof skill !== 'object' || Array.isArray(skill)))) {
+          throw new Error('Les compétences doivent être regroupées en catégories avec des éléments valides.')
+        }
+        if (typeof candidate.profile.professionalEmail !== 'string') candidate.profile.professionalEmail = ''
+        if (
+          typeof candidate.profile.photo !== 'string'
+          || candidate.profile.photo.length > 1_200_000
+          || !/^data:image\/(?:jpeg|png|webp);base64,[a-z0-9+/]+=*$/i.test(candidate.profile.photo)
+        ) {
+          candidate.profile.photo = ''
+        }
+        if (typeof candidate.profile.photoAlt !== 'string') candidate.profile.photoAlt = ''
+        if (!candidate.ui || !Array.isArray(candidate.ui.sections)) {
+          throw new Error('Les libellés de navigation du CV sont absents.')
+        }
+        if (candidate.ui.sections.some((section) => !section || typeof section !== 'object' || Array.isArray(section))) {
+          throw new Error('Un libellé de navigation n’est pas valide.')
+        }
+        const uiDefaults = {
+          discover: 'Découvrir mon parcours',
+          searchLabel: 'Recherche de stage',
+          languageSelector: 'Choisir la langue du CV',
+          languageFrench: 'Français',
+          languageSpanish: 'Espagnol',
+          languageEnglish: 'Anglais',
+          themeToLight: 'Activer le mode jour',
+          themeToDark: 'Activer le mode nuit',
+          linkedinLabel: 'Mon profil LinkedIn',
+          emailLabel: 'E-mail professionnel',
+        }
+        for (const [key, value] of Object.entries(uiDefaults)) {
+          if (typeof candidate.ui[key] !== 'string') candidate.ui[key] = value
+        }
+        if (candidate.ui.emailLabel === 'E-mail') candidate.ui.emailLabel = uiDefaults.emailLabel
+        const suppliedTranslations = candidate.translations
+          && typeof candidate.translations === 'object'
+          && !Array.isArray(candidate.translations)
+          ? candidate.translations
+          : {}
+        candidate.translations = {}
+        for (const language of ['es', 'en']) {
+          candidate.translations[language] = mergeTranslationDefaults(
+            app.defaultTranslations[language] || {},
+            suppliedTranslations[language],
+          )
+        }
+        return candidate
+      }
+
+      function downloadFile(name, content, type) {
+        const blob = new Blob([content], { type })
+        const url = URL.createObjectURL(blob)
+        const link = document.createElement('a')
+        link.href = url
+        link.download = name
+        link.hidden = true
+        document.body.append(link)
+        link.click()
+        link.remove()
+        setTimeout(() => URL.revokeObjectURL(url), 1000)
+      }
+
+      function htmlForData(data) {
+        const documentCopy = new DOMParser().parseFromString(app.sourceHtml, 'text/html')
+        const dataBlock = documentCopy.querySelector('#cv-data')
+        if (!dataBlock) throw new Error('Le bloc cv-data est introuvable dans index.html.')
+        dataBlock.textContent = JSON.stringify(data, null, 2).replace(/</g, '\\u003c')
+        for (const script of documentCopy.querySelectorAll('script[src]')) {
+          const source = script.getAttribute('src')
+          if (source && new URL(source, location.href).pathname === '/@vite/client') script.remove()
+        }
+        return '<!doctype html>\n' + documentCopy.documentElement.outerHTML
+      }
+
+      function scheduleDraftSave() {
+        clearTimeout(app.saveTimer)
+        app.saveTimer = setTimeout(() => {
+          try {
+            localStorage.setItem(DRAFT_KEY, JSON.stringify(app.data))
+            setStatus('Brouillon enregistré automatiquement.', 'success')
+          } catch (error) {
+            setStatus(`Enregistrement local impossible : ${error.message}`, 'error')
+          }
+        }, 350)
+      }
+
+      function schedulePreview() {
+        clearTimeout(app.previewTimer)
+        app.previewTimer = setTimeout(() => {
+          try {
+            previewFrame.srcdoc = htmlForData(app.data)
+          } catch (error) {
+            setStatus(`Aperçu indisponible : ${error.message}`, 'error')
+          }
+        }, 450)
+      }
+
+      function make(tag, className, text) {
+        const element = document.createElement(tag)
+        if (className) element.className = className
+        if (text !== undefined) element.textContent = text
+        return element
+      }
+
+      function pathAttribute(element, path) {
+        element.dataset.path = JSON.stringify(path)
+      }
+
+      function fieldName(key, path = []) {
+        if (path.length === 1 && path[0] === 'profile' && key === 'name') return 'Nom'
+        if (path.length === 1 && path[0] === 'profile' && key === 'title') return 'Titre professionnel'
+        return LABELS[key] || key.replace(/([A-Z])/g, ' $1').replace(/^./, (letter) => letter.toLocaleUpperCase('fr'))
+      }
+
+      function fieldControl(key, value, path, labelOverride = '') {
+        const wrapper = make('div', `field${['tagline', 'search', 'details', 'context', 'photoAlt'].includes(key) ? ' field-wide' : ''}`)
+        const label = make('label', '', labelOverride || fieldName(key, path.slice(0, -1)))
+        const isLong = ['tagline', 'search', 'context', 'photoAlt'].includes(key) || (typeof value === 'string' && value.length > 95)
+        const control = make(isLong ? 'textarea' : 'input')
+        control.id = `field-${path.map((part) => String(part).replace(/[^a-zA-Z0-9_-]/g, '-')).join('-')}`
+        label.htmlFor = control.id
+        if (control.tagName === 'INPUT') {
+          control.type = key === 'professionalEmail' ? 'email' : ['linkedin', 'github'].includes(key) ? 'url' : 'text'
+          control.autocomplete = key === 'professionalEmail' ? 'email' : 'off'
+        }
+        if (value === null) control.placeholder = 'Non renseigné'
+        if (typeof value === 'string') control.value = value
+        if (typeof value === 'number') control.value = String(value)
+        pathAttribute(control, path)
+        wrapper.append(label, control)
+        return wrapper
+      }
+
+      function itemTitle(item, index) {
+        if (typeof item === 'string') {
+          const trimmed = item.trim()
+          return trimmed ? `${index + 1}. ${trimmed.slice(0, 54)}${trimmed.length > 54 ? '…' : ''}` : `Élément ${index + 1}`
+        }
+        if (item && typeof item === 'object') {
+          const title = item.role || item.institution || item.category || item.name || item.title || item.organization
+          return title ? String(title) : `Élément ${index + 1}`
+        }
+        return `Élément ${index + 1}`
+      }
+
+      function blankLike(value) {
+        if (Array.isArray(value)) return []
+        if (value && typeof value === 'object') {
+          return Object.fromEntries(Object.entries(value).map(([key, child]) => [key, blankLike(child)]))
+        }
+        if (typeof value === 'boolean') return false
+        if (typeof value === 'number') return 0
+        if (value === null) return null
+        return ''
+      }
+
+      function mirrorTranslationArrayAction(path, action, index) {
+        if (path[0] === 'translations') return
+        for (const language of ['es', 'en']) {
+          const translatedArray = path.reduce((node, key) => node?.[key], app.data.translations[language])
+          if (!Array.isArray(translatedArray)) continue
+          if (action === 'add') {
+            const baseArray = path.reduce((node, key) => node[key], app.data)
+            const template = translatedArray[0] ?? baseArray[index]
+            translatedArray.splice(index, 0, blankLike(template))
+          } else if (action === 'remove') {
+            translatedArray.splice(index, 1)
+          } else if (action === 'up' || action === 'down') {
+            const destination = action === 'up' ? index - 1 : index + 1
+            ;[translatedArray[destination], translatedArray[index]] = [
+              translatedArray[index],
+              translatedArray[destination],
+            ]
+          }
+        }
+      }
+
+      function blankTemplate(path, existing) {
+        if (existing.length) return blankLike(existing[0])
+        const key = String(path[path.length - 1])
+        return Object.prototype.hasOwnProperty.call(EMPTY_TEMPLATES, key)
+          ? structuredClone(EMPTY_TEMPLATES[key])
+          : ''
+      }
+
+      function actionButton(label, title, action, path, index, disabled = false, extraClass = '') {
+        const button = make('button', extraClass, label)
+        button.type = 'button'
+        button.title = title
+        button.setAttribute('aria-label', title)
+        button.disabled = disabled
+        button.dataset.action = action
+        button.dataset.arrayPath = JSON.stringify(path)
+        button.dataset.index = String(index)
+        return button
+      }
+
+      function renderActions(path, index, count) {
+        const actions = make('div', 'item-actions')
+        actions.append(
+          actionButton('↑', 'Monter', 'up', path, index, index === 0),
+          actionButton('↓', 'Descendre', 'down', path, index, index === count - 1),
+          actionButton('×', 'Supprimer cet élément', 'remove', path, index, false, 'remove-item'),
+        )
+        return actions
+      }
+
+      function renderObject(value, path) {
+        const fields = make('div', 'field-grid')
+        for (const [key, child] of Object.entries(value)) {
+          if (path.length === 1 && path[0] === 'profile' && key === 'photo') continue
+          if (typeof child === 'boolean') {
+            const wrapper = make('div', 'field checkbox-line field-wide')
+            const checkbox = make('input')
+            checkbox.type = 'checkbox'
+            checkbox.checked = child
+            checkbox.id = `checkbox-${path.concat(key).join('-')}`
+            pathAttribute(checkbox, path.concat(key))
+            const label = make('label', '', fieldName(key, path.concat(key)))
+            label.htmlFor = checkbox.id
+            wrapper.append(checkbox, label)
+            fields.append(wrapper)
+          } else if (Array.isArray(child)) {
+            const wrapper = make('div', 'field field-wide')
+            wrapper.append(make('span', 'field-label', fieldName(key)))
+            wrapper.append(renderArray(child, path.concat(key)))
+            fields.append(wrapper)
+          } else if (child && typeof child === 'object') {
+            const wrapper = make('div', 'field field-wide')
+            wrapper.append(make('span', 'field-label', fieldName(key)))
+            wrapper.append(renderObject(child, path.concat(key)))
+            fields.append(wrapper)
+          } else {
+            fields.append(fieldControl(key, child, path.concat(key)))
+          }
+        }
+        return fields
+      }
+
+      function renderArray(items, path) {
+        const collection = make('div', 'collection')
+        const translationArray = path[0] === 'translations'
+        if (items.length === 0) collection.append(make('p', 'empty-note', 'Aucun élément. Ajoutez-en un pour compléter cette section.'))
+
+        items.forEach((item, index) => {
+          const card = make('article', 'item-card')
+          const toolbar = make('div', 'item-toolbar')
+          toolbar.append(make('span', 'item-title', itemTitle(item, index)))
+          if (!translationArray) toolbar.append(renderActions(path, index, items.length))
+          card.append(toolbar)
+          if (Array.isArray(item)) {
+            card.append(renderArray(item, path.concat(index)))
+          } else if (item && typeof item === 'object') {
+            card.append(renderObject(item, path.concat(index)))
+          } else {
+            const key = path[path.length - 1]
+            const control = fieldControl(key, item, path.concat(index), PRIMITIVE_ARRAY_LABELS[key] || 'Texte')
+            card.append(control)
+          }
+          collection.append(card)
+        })
+
+        if (!translationArray) {
+          const addButton = make('button', 'button button-small', '+ Ajouter un élément')
+          addButton.type = 'button'
+          addButton.dataset.action = 'add'
+          addButton.dataset.arrayPath = JSON.stringify(path)
+          collection.append(addButton)
+        }
+        return collection
+      }
+
+      function renderPhotoCard() {
+        const card = make('div', 'photo-card')
+        const frame = make('div', 'photo-frame')
+        if (app.data.profile.photo) {
+          const image = make('img')
+          image.src = app.data.profile.photo
+          image.alt = app.data.profile.photoAlt || 'Aperçu de la photo de profil'
+          frame.append(image)
+        } else {
+          frame.textContent = 'EA'
+          frame.setAttribute('aria-label', 'Aucune photo ajoutée')
+        }
+        const controls = make('div', 'photo-controls')
+        controls.append(make('strong', '', 'Photo de profil'))
+        controls.append(make('p', '', 'La photo est redimensionnée et compressée avant son ajout au CV.'))
+        const label = make('label', 'button button-small photo-label', app.data.profile.photo ? 'Remplacer la photo' : 'Ajouter une photo')
+        label.htmlFor = 'photo-file'
+        const input = make('input', 'photo-file')
+        input.type = 'file'
+        input.accept = 'image/jpeg,image/png,image/webp'
+        input.id = 'photo-file'
+        input.addEventListener('change', handlePhoto)
+        controls.append(label, input)
+        if (app.data.profile.photo) {
+          const remove = make('button', 'button button-small button-danger', 'Retirer la photo')
+          remove.type = 'button'
+          remove.addEventListener('click', () => {
+            app.data.profile.photo = ''
+            renderGroup()
+            onDataChanged()
+          })
+          controls.append(remove)
+        }
+        card.append(frame, controls)
+        return card
+      }
+
+      function renderGroup() {
+        const group = GROUPS.find((item) => item.key === app.activeGroup)
+        if (!group || !app.data) return
+        $('#editor-title').textContent = group.title
+        editorContent.replaceChildren()
+        if (group.key === 'profile') {
+          editorContent.append(renderObject(app.data.profile, ['profile']), renderPhotoCard())
+        } else if (group.key === 'translations') {
+          editorContent.append(renderObject(app.data.translations, ['translations']))
+        } else {
+          editorContent.append(renderArray(app.data[group.key], [group.key]))
+        }
+        for (const tab of tabs.querySelectorAll('button')) {
+          if (tab.dataset.group === group.key) tab.setAttribute('aria-current', 'page')
+          else tab.removeAttribute('aria-current')
+        }
+      }
+
+      function renderTabs() {
+        tabs.replaceChildren()
+        for (const group of GROUPS) {
+          const button = make('button', '', group.title)
+          button.type = 'button'
+          button.dataset.group = group.key
+          button.addEventListener('click', () => {
+            app.activeGroup = group.key
+            renderGroup()
+          })
+          tabs.append(button)
+        }
+      }
+
+      function onDataChanged() {
+        scheduleDraftSave()
+        schedulePreview()
+      }
+
+      function handleEditorInput(event) {
+        const control = event.target
+        if (!(control instanceof HTMLInputElement || control instanceof HTMLTextAreaElement) || !control.dataset.path) return
+        const path = JSON.parse(control.dataset.path)
+        let value
+        if (control instanceof HTMLInputElement && control.type === 'checkbox') {
+          value = control.checked
+        } else {
+          value = control.value
+          if (typeof value === 'string') {
+            const sanitized = sanitizeGmailAddresses(value)
+            if (sanitized.removed) {
+              value = sanitized.value
+              control.value = value
+              setStatus('Les adresses Gmail non autorisées ont été retirées des données.', 'warning')
+            }
+          }
+          if (path[path.length - 1] === 'level' && value === '') value = null
+        }
+        setPath(app.data, path, value)
+        onDataChanged()
+      }
+
+      function handleEditorClick(event) {
+        const button = event.target.closest('button[data-action]')
+        if (!button) return
+        const path = JSON.parse(button.dataset.arrayPath)
+        const array = path.reduce((node, key) => node[key], app.data)
+        const index = Number(button.dataset.index)
+        const action = button.dataset.action
+        let mutationIndex = index
+        switch (action) {
+          case 'add':
+            mutationIndex = array.length
+            array.push(blankTemplate(path, array))
+            break
+          case 'remove':
+            array.splice(index, 1)
+            break
+          case 'up':
+            [array[index - 1], array[index]] = [array[index], array[index - 1]]
+            break
+          case 'down':
+            [array[index + 1], array[index]] = [array[index], array[index + 1]]
+            break
+          default:
+            return
+        }
+        mirrorTranslationArrayAction(path, action, mutationIndex)
+        renderGroup()
+        onDataChanged()
+      }
+
+      function resizeImage(file) {
+        return new Promise((resolve, reject) => {
+          if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+            reject(new Error('Choisissez une image JPEG, PNG ou WebP.'))
+            return
+          }
+          if (file.size > 15 * 1024 * 1024) {
+            reject(new Error('L’image doit faire moins de 15 Mo avant compression.'))
+            return
+          }
+          createImageBitmap(file).then((bitmap) => {
+            if (bitmap.width * bitmap.height > 40_000_000) {
+              bitmap.close()
+              reject(new Error('La résolution de l’image est trop élevée.'))
+              return
+            }
+            const maxSide = 1400
+            const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height))
+            const canvas = document.createElement('canvas')
+            canvas.width = Math.max(1, Math.round(bitmap.width * scale))
+            canvas.height = Math.max(1, Math.round(bitmap.height * scale))
+            const context = canvas.getContext('2d')
+            if (!context) {
+              bitmap.close()
+              reject(new Error('Le redimensionnement de l’image a échoué.'))
+              return
+            }
+            context.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
+            bitmap.close()
+            const qualities = [0.82, 0.72, 0.62, 0.52]
+            const encode = (qualityIndex) => {
+              canvas.toBlob((blob) => {
+                if (!blob) {
+                  reject(new Error('La compression de l’image a échoué.'))
+                  return
+                }
+                if (blob.size > 850 * 1024 && qualityIndex < qualities.length - 1) {
+                  encode(qualityIndex + 1)
+                  return
+                }
+                const reader = new FileReader()
+                reader.onload = () => resolve(reader.result)
+                reader.onerror = () => reject(new Error('La lecture de l’image compressée a échoué.'))
+                reader.readAsDataURL(blob)
+              }, 'image/jpeg', qualities[qualityIndex])
+            }
+            encode(0)
+          }).catch((error) => reject(new Error(`Impossible d’ouvrir l’image : ${error.message}`)))
+        })
+      }
+
+      async function handlePhoto(event) {
+        const [file] = event.target.files || []
+        if (!file) return
+        try {
+          app.data.profile.photo = await resizeImage(file)
+          if (!app.data.profile.photoAlt) app.data.profile.photoAlt = app.data.profile.name
+          renderGroup()
+          onDataChanged()
+          setStatus('Photo redimensionnée et compressée.', 'success')
+        } catch (error) {
+          setStatus(error.message, 'error')
+        }
+      }
+
+      async function importJson(file) {
+        try {
+          if (file.size > 5 * 1024 * 1024) {
+            throw new Error('Le fichier JSON dépasse la taille maximale de 5 Mo.')
+          }
+          const parsed = JSON.parse(await file.text())
+          app.data = cleanData(parsed)
+          if (!app.data.profile.professionalEmail) {
+            app.data.profile.professionalEmail = app.defaultProfessionalEmail
+          }
+          renderGroup()
+          onDataChanged()
+          setStatus('Données JSON importées. Le brouillon a été enregistré localement.', 'success')
+        } catch (error) {
+          setStatus(`Import impossible : ${error.message}`, 'error')
+        }
+      }
+
+      function publish() {
+        try {
+          const safeData = cleanData(app.data)
+          const cleanedHtml = htmlForData(safeData)
+          downloadFile('index.html', cleanedHtml, 'text/html;charset=utf-8')
+          setStatus('index.html téléchargé. Placez-le dans le dossier publié à la place du fichier actuel.', 'success')
+        } catch (error) {
+          setStatus(`Publication impossible : ${error.message}`, 'error')
+        }
+      }
+
+      async function initialise() {
+        try {
+          const response = await fetch(new URL('./index.html', window.location.href), { cache: 'no-store' })
+          if (!response.ok) throw new Error(`Lecture de index.html impossible (HTTP ${response.status}).`)
+          app.sourceHtml = await response.text()
+          const sourceDocument = new DOMParser().parseFromString(app.sourceHtml, 'text/html')
+          const dataBlock = sourceDocument.querySelector('#cv-data')
+          if (!dataBlock) throw new Error('Le bloc cv-data est introuvable dans index.html.')
+          const sourceData = JSON.parse(dataBlock.textContent)
+          app.defaultTranslations = safeCopy(sourceData.translations || {})
+          app.defaultLinkedin = typeof sourceData.profile?.linkedin === 'string' ? sourceData.profile.linkedin : ''
+          app.defaultProfessionalEmail = typeof sourceData.profile?.professionalEmail === 'string'
+            ? sourceData.profile.professionalEmail
+            : ''
+          const original = cleanData(sourceData)
+          app.data = original
+
+          try {
+            let savedDraftKey = DRAFT_KEY
+            let saved = localStorage.getItem(DRAFT_KEY)
+            if (!saved) {
+              savedDraftKey = LEGACY_DRAFT_KEY
+              saved = localStorage.getItem(LEGACY_DRAFT_KEY)
+            }
+            if (saved) {
+              app.data = cleanData(JSON.parse(saved))
+              if (savedDraftKey === LEGACY_DRAFT_KEY && !app.data.profile.professionalEmail) {
+                app.data.profile.professionalEmail = app.defaultProfessionalEmail
+                scheduleDraftSave()
+              }
+              setStatus('Brouillon précédent restauré depuis ce navigateur.', 'success')
+            } else {
+              setStatus('Prêt. Les modifications seront enregistrées automatiquement.')
+            }
+          } catch (error) {
+            localStorage.removeItem(LEGACY_DRAFT_KEY)
+            localStorage.removeItem(DRAFT_KEY)
+            setStatus(`Brouillon illisible supprimé. ${error.message}`, 'warning')
+          }
+
+          renderTabs()
+          renderGroup()
+          workspace.classList.remove('hidden')
+          schedulePreview()
+          $('#import-button').addEventListener('click', () => $('#import-file').click())
+          $('#import-file').addEventListener('change', (event) => {
+            const [file] = event.target.files || []
+            if (file) importJson(file)
+            event.target.value = ''
+          })
+          $('#export-button').addEventListener('click', () => {
+            try {
+              downloadFile('cv-data.json', JSON.stringify(cleanData(app.data), null, 2), 'application/json;charset=utf-8')
+              setStatus('Fichier JSON exporté.', 'success')
+            } catch (error) {
+              setStatus(`Export impossible : ${error.message}`, 'error')
+            }
+          })
+          $('#publish-button').addEventListener('click', publish)
+          $('#reset-button').addEventListener('click', () => {
+            if (!confirm('Supprimer le brouillon local et recharger les données actuellement dans index.html ?')) return
+            try {
+              localStorage.removeItem(DRAFT_KEY)
+              localStorage.removeItem(LEGACY_DRAFT_KEY)
+              app.data = cleanData(JSON.parse(dataBlock.textContent))
+              app.activeGroup = 'profile'
+              renderGroup()
+              onDataChanged()
+              setStatus('Brouillon supprimé ; données d’origine restaurées.', 'success')
+            } catch (error) {
+              setStatus(`Réinitialisation impossible : ${error.message}`, 'error')
+            }
+          })
+          editorContent.addEventListener('input', handleEditorInput)
+          editorContent.addEventListener('change', handleEditorInput)
+          editorContent.addEventListener('click', handleEditorClick)
+        } catch (error) {
+          $('#fatal-message').textContent = `${error.message} Ouvrez cette page depuis le serveur de développement (npm run dev), pas directement depuis le système de fichiers.`
+          $('#fatal').classList.remove('hidden')
+          setStatus('Chargement interrompu.', 'error')
+        }
+      }
+
+      initialise()
+    </script>
+  </body>
+</html>
