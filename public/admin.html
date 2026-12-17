@@ -3,23 +3,26 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#f5f4f0" />
+    <meta name="theme-color" content="#f1f4f2" />
     <title>Éditeur du CV</title>
     <style>
       :root {
         color-scheme: light;
-        font-family: Inter, "Avenir Next", Avenir, "Segoe UI", sans-serif;
-        color: #252b2b;
-        background: #f5f4f0;
+        font-family: "Inter Variable", "Avenir Next", Avenir, "Segoe UI", sans-serif;
+        color: #1f1f1f;
+        background: #ffffff;
         font-synthesis: none;
         text-rendering: optimizeLegibility;
-        --ink: #252b2b;
-        --muted: #65706e;
-        --line: #d9ddd7;
-        --accent: #9c6846;
-        --paper: #fffefa;
-        --danger: #994535;
-        --shadow: 0 16px 44px rgb(34 40 38 / 8%);
+        --ink: #1f1f1f;
+        --forest: #18382c;
+        --burgundy: #6f243e;
+        --muted: #58645e;
+        --line: #d9e1dc;
+        --accent: #18382c;
+        --paper: #ffffff;
+        --fog: #f1f4f2;
+        --danger: #6f243e;
+        --shadow: 0 16px 44px rgb(24 56 44 / 8%);
       }
 
       * { box-sizing: border-box; }
@@ -28,7 +31,7 @@
       button, a { -webkit-tap-highlight-color: transparent; }
       a { color: inherit; }
       button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible {
-        outline: 3px solid #9c6846;
+        outline: 3px solid var(--burgundy);
         outline-offset: 3px;
       }
 
@@ -42,8 +45,8 @@
         justify-content: space-between;
         gap: 1.5rem;
         padding: 0.8rem clamp(1rem, 3vw, 2.5rem);
-        border-bottom: 1px solid rgb(37 43 43 / 9%);
-        background: rgb(245 244 240 / 95%);
+        border-bottom: 1px solid var(--line);
+        background: rgb(241 244 242 / 95%);
         backdrop-filter: blur(14px);
       }
 
@@ -54,14 +57,15 @@
         height: 40px;
         flex: 0 0 auto;
         place-items: center;
-        border: 1px solid #d5d6cd;
+        border: 1px solid #c9d6ce;
         border-radius: 50%;
-        color: var(--accent);
-        font-family: Georgia, serif;
+        color: var(--forest);
+        font-family: "Cormorant Garamond Variable", Georgia, serif;
+        font-size: 1.1rem;
         font-weight: 700;
       }
       .brand-copy { display: grid; gap: 0.1rem; }
-      .brand-copy strong { font-family: Georgia, serif; font-size: 1.05rem; font-weight: 500; }
+      .brand-copy strong { color: var(--forest); font-family: "Cormorant Garamond Variable", Georgia, serif; font-size: 1.2rem; font-weight: 500; }
       .brand-copy span { color: var(--muted); font-size: 0.72rem; }
       .toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0.5rem; }
       .button {
@@ -71,7 +75,7 @@
         justify-content: center;
         gap: 0.45rem;
         padding: 0.58rem 0.85rem;
-        border: 1px solid #c9cec7;
+        border: 1px solid #b8c6bd;
         border-radius: 999px;
         background: transparent;
         color: var(--ink);
@@ -81,12 +85,12 @@
         text-decoration: none;
         transition: background 150ms ease, border-color 150ms ease, transform 150ms ease;
       }
-      .button:hover { border-color: #8d9991; background: white; }
+      .button:hover { border-color: var(--forest); background: var(--fog); }
       .button:active { transform: translateY(1px); }
-      .button-primary { border-color: var(--ink); background: var(--ink); color: white; }
-      .button-primary:hover { border-color: #46504c; background: #46504c; }
-      .button-publish { border-color: var(--accent); background: var(--accent); color: white; }
-      .button-publish:hover { border-color: #85563a; background: #85563a; }
+      .button-primary { border-color: var(--forest); background: var(--forest); color: white; }
+      .button-primary:hover { border-color: #244b3b; background: #244b3b; }
+      .button-publish { border-color: var(--burgundy); background: var(--burgundy); color: white; }
+      .button-publish:hover { border-color: #812d4b; background: #812d4b; }
       .button-danger { color: var(--danger); }
       .button-small { min-height: 32px; padding: 0.35rem 0.58rem; border-radius: 0.4rem; font-size: 0.7rem; }
       .icon { width: 16px; height: 16px; }
@@ -100,7 +104,7 @@
       }
       .status[data-kind="error"] { color: var(--danger); }
       .status[data-kind="success"] { color: #365f48; }
-      .status[data-kind="warning"] { color: #8a5e2a; }
+      .status[data-kind="warning"] { color: var(--burgundy); }
 
       .workspace {
         display: grid;
@@ -116,9 +120,9 @@
         display: grid;
         gap: 0.3rem;
         padding: 0.6rem;
-        border: 1px solid #e0e1da;
+        border: 1px solid var(--line);
         border-radius: 0.7rem;
-        background: rgb(255 254 250 / 75%);
+        background: rgb(241 244 242 / 90%);
       }
       .section-nav button {
         width: 100%;
@@ -131,11 +135,11 @@
         font-size: 0.78rem;
         text-align: left;
       }
-      .section-nav button:hover { background: #eeeee8; }
-      .section-nav button[aria-current="page"] { background: #e9ebe5; color: var(--ink); font-weight: 700; }
+      .section-nav button:hover { background: var(--fog); }
+      .section-nav button[aria-current="page"] { background: #e2ebe5; color: var(--forest); font-weight: 700; }
       .editor-panel, .preview-panel {
         min-width: 0;
-        border: 1px solid #e0e1da;
+        border: 1px solid var(--line);
         border-radius: 0.8rem;
         background: var(--paper);
         box-shadow: var(--shadow);
@@ -146,7 +150,7 @@
         justify-content: space-between;
         gap: 1rem;
         padding: 1.35rem 1.45rem;
-        border-bottom: 1px solid #e6e7e0;
+        border-bottom: 1px solid var(--line);
       }
       .eyebrow {
         margin: 0 0 0.35rem;
@@ -159,7 +163,9 @@
       h1, h2, h3, p { margin-top: 0; }
       .panel-heading h1, .panel-heading h2 {
         margin: 0;
-        font-family: Georgia, "Times New Roman", serif;
+        color: var(--forest);
+        font-family: "Cormorant Garamond Variable", Georgia, "Times New Roman", serif;
+        font-style: italic;
         font-size: 1.7rem;
         font-weight: 400;
         letter-spacing: -0.035em;
@@ -174,7 +180,7 @@
         width: 100%;
         min-width: 0;
         padding: 0.68rem 0.75rem;
-        border: 1px solid #d8dcd4;
+        border: 1px solid #d1dcd5;
         border-radius: 0.4rem;
         background: #fff;
         color: var(--ink);
@@ -191,9 +197,9 @@
       .item-card {
         min-width: 0;
         padding: 1rem;
-        border: 1px solid #e0e1da;
+        border: 1px solid var(--line);
         border-radius: 0.6rem;
-        background: #fcfbf7;
+        background: var(--paper);
       }
       .item-toolbar {
         display: flex;
@@ -215,13 +221,13 @@
         color: #48524e;
         cursor: pointer;
       }
-      .item-actions button:hover:not(:disabled) { border-color: #9c6846; color: #805235; }
+      .item-actions button:hover:not(:disabled) { border-color: var(--burgundy); color: var(--burgundy); }
       .item-actions button:disabled { opacity: 0.38; cursor: not-allowed; }
       .item-actions .remove-item { color: var(--danger); }
-      .nested-list { display: grid; gap: 0.6rem; margin-top: 0.9rem; padding-top: 0.9rem; border-top: 1px solid #e7e8e1; }
+      .nested-list { display: grid; gap: 0.6rem; margin-top: 0.9rem; padding-top: 0.9rem; border-top: 1px solid var(--line); }
       .nested-list > .field-label { margin-bottom: -0.2rem; }
       .array-actions { display: flex; flex-wrap: wrap; gap: 0.55rem; margin-top: 0.85rem; }
-      .empty-note { margin: 0; padding: 0.75rem; border-radius: 0.4rem; background: #f3f2ed; color: var(--muted); font-size: 0.76rem; }
+      .empty-note { margin: 0; padding: 0.75rem; border-radius: 0.4rem; background: var(--fog); color: var(--muted); font-size: 0.76rem; }
 
       .photo-card {
         display: grid;
@@ -230,9 +236,9 @@
         gap: 1rem;
         margin-top: 1.2rem;
         padding: 1rem;
-        border: 1px solid #e0e1da;
+        border: 1px solid var(--line);
         border-radius: 0.6rem;
-        background: #fcfbf7;
+        background: var(--paper);
       }
       .photo-frame {
         display: grid;
@@ -240,11 +246,11 @@
         height: 92px;
         overflow: hidden;
         place-items: center;
-        border: 1px dashed #c9cec7;
+        border: 1px dashed #b8c6bd;
         border-radius: 50%;
-        background: #f3f2ed;
-        color: var(--accent);
-        font-family: Georgia, serif;
+        background: var(--fog);
+        color: var(--forest);
+        font-family: "Cormorant Garamond Variable", Georgia, serif;
         font-size: 1.1rem;
       }
       .photo-frame img { width: 100%; height: 100%; object-fit: cover; }
@@ -263,9 +269,9 @@
         width: 100%;
         height: min(78vh, 880px);
         min-height: 480px;
-        border: 1px solid #e0e1da;
+        border: 1px solid var(--line);
         border-radius: 0.45rem;
-        background: #f5f4f0;
+        background: var(--fog);
       }
       .privacy-note {
         display: flex;
@@ -274,14 +280,14 @@
         margin: 0 1.1rem 1.1rem;
         padding: 0.75rem;
         border-radius: 0.45rem;
-        background: #f3f2ed;
-        color: #5f6965;
+        background: var(--fog);
+        color: #46534c;
         font-size: 0.7rem;
         line-height: 1.5;
       }
       .privacy-note svg { flex: 0 0 auto; width: 15px; height: 15px; margin-top: 1px; }
-      .fatal { width: min(700px, calc(100% - 2rem)); margin: 4rem auto; padding: 2rem; border: 1px solid #e0e1da; border-radius: 0.7rem; background: white; }
-      .fatal h1 { font-family: Georgia, serif; font-weight: 400; }
+      .fatal { width: min(700px, calc(100% - 2rem)); margin: 4rem auto; padding: 2rem; border: 1px solid var(--line); border-radius: 0.35rem; background: white; }
+      .fatal h1 { color: var(--forest); font-family: "Cormorant Garamond Variable", Georgia, serif; font-style: italic; font-weight: 500; }
       .fatal p { color: var(--muted); line-height: 1.6; }
       .hidden { display: none !important; }
 

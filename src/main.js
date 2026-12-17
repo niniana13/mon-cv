@@ -11,6 +11,10 @@ if (!(dataElement instanceof HTMLScriptElement) || !app) {
 const cv = JSON.parse(dataElement.textContent)
 const { profile, ui } = cv
 const professionalEmail = profile.professionalEmail?.trim() ?? ''
+const nameParts = profile.name.trim().split(/\s+/).filter(Boolean)
+const firstName = nameParts.shift() ?? ''
+const familyName = nameParts.join(' ')
+const university = cv.education.find(({ degree = '' }) => /master/i.test(degree))?.institution ?? ''
 
 function escapeHtml(value = '') {
   return String(value).replace(/[&<>"']/g, (character) => ({
@@ -65,10 +69,16 @@ function renderEducation(item) {
 }
 
 function renderSectionHeading(section) {
+  const chapterIndex = ui.sections.findIndex(({ id }) => id === section.id)
+  const chapterNumber = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'][chapterIndex] ?? String(chapterIndex + 1)
+
   return `
     <div class="section-heading">
-      <p class="eyebrow">${escapeHtml(section.eyebrow)}</p>
-      <h2 id="${escapeHtml(section.id)}-title">${escapeHtml(section.title)}</h2>
+      <span class="chapter-number" aria-hidden="true">${chapterNumber}</span>
+      <div class="chapter-copy">
+        <p class="eyebrow">${escapeHtml(section.eyebrow)}</p>
+        <h2 id="${escapeHtml(section.id)}-title">${escapeHtml(section.title)}</h2>
+      </div>
     </div>
   `
 }
@@ -172,6 +182,7 @@ const nav = ui.sections.map((section) => `
 const photo = profile.photo
   ? `<img class="profile-photo" src="${escapeHtml(profile.photo)}" alt="${escapeHtml(profile.photoAlt || profile.name)}" />`
   : ''
+const portrait = `<div class="hero-portrait${photo ? ' has-photo' : ''}">${photo || `<span class="hero-monogram" aria-hidden="true">${escapeHtml(profile.monogram)}</span>`}</div>`
 const emailLink = professionalEmail
   ? `<a href="mailto:${escapeHtml(professionalEmail)}">${escapeHtml(professionalEmail)}</a>`
   : ''
@@ -198,17 +209,29 @@ app.innerHTML = `
     <header id="top" class="hero-section flex items-center">
       <div class="hero-copy" data-aos="fade-up">
         <p class="hero-kicker">${escapeHtml(profile.tagline)}</p>
-        <h1>${escapeHtml(profile.name)}</h1>
+        <h1 class="hero-name">
+          <span class="hero-firstname">${escapeHtml(firstName)}</span>
+          ${familyName ? `<span class="hero-family-name">${escapeHtml(familyName)}</span>` : ''}
+        </h1>
         <p class="hero-title">${escapeHtml(profile.title)}</p>
-        <p class="hero-search">${escapeHtml(profile.search)}</p>
+        ${university ? `<p class="hero-university">${escapeHtml(university)}</p>` : ''}
+        ${portrait}
         <div class="hero-meta">
           <span><span class="meta-dot" aria-hidden="true"></span>${escapeHtml(profile.location)}</span>
           ${emailLink}
         </div>
+        <a class="hero-cta" href="#${escapeHtml(sections.profile.id)}">
+          <span>Découvrir mon parcours</span>
+          <svg aria-hidden="true" viewBox="0 0 20 20" fill="none"><path d="M10 3.5v12m0 0 4.5-4.5M10 15.5 5.5 11" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
       </div>
-      ${photo ? `<div class="hero-photo-wrap">${photo}</div>` : `<div class="hero-mark" aria-hidden="true">${escapeHtml(profile.monogram)}</div>`}
-      <div class="hero-rule" aria-hidden="true"></div>
+      <div class="hero-frame" aria-hidden="true"></div>
     </header>
+    <aside class="search-ribbon" aria-label="Recherche de stage">
+      <span class="ribbon-ornament" aria-hidden="true"></span>
+      <p>${escapeHtml(profile.search)}</p>
+      <span class="ribbon-ornament" aria-hidden="true"></span>
+    </aside>
 
     ${renderSection(sections.profile, `
       <div class="profile-copy" data-aos="fade-up">
